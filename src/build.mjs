@@ -19,13 +19,13 @@ function frame({title, description, prefix, route, active, body, shareImage='arc
   const nav = (label, href, key) => '<a href="'+href+'"'+(key===active?' aria-current="page"':'')+'>'+label+'</a>';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#111210">
+<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#301347">
 <link rel="canonical" href="${origin}/${route}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${origin}/media/${shareImage}"><meta property="og:url" content="${origin}/${route}">
-<link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css">
+<link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">
 <script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="${prefix}" aria-label="Omar Alhassan home"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
-<nav aria-label="Main">${nav('Projects',prefix+'#projects','projects')}${nav('Play',prefix+'?view=play#projects','play')}${nav('About',prefix+'about/','about')}</nav>
+<nav aria-label="Main">${nav('Projects',prefix+'#projects','projects')}${nav('Play',prefix+'#play','play')}${nav('About',prefix+'about/','about')}</nav>
 <a class="git-link" href="${github}">GitHub</a></div></header>
 <main id="main">${body}</main>
 <footer><div class="wrap foot"><a class="identity" href="${prefix}"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""> Omar Alhassan</a><div><a href="${prefix}about/">About</a><a href="${github}">GitHub</a><a href="${prefix}credits/">Credits</a></div></div></footer>
@@ -42,20 +42,11 @@ function artwork(p, prefix, mode='cover') {
   return `<div class="poster poster-${p.art} ${has?'':'type-only'}" style="--project:${p.color};view-transition-name:poster-${p.slug}">${img}${beetle}${typeTreatment}</div>`;
 }
 
-function card(p) {
-  const play=p.action ? `<a class="quick-play" href="${p.action[1]}" aria-label="${escape(p.action[0]+' — '+p.title)}"><span aria-hidden="true">${p.slug==='scarab'?'↓':'▶'}</span> ${p.slug==='scarab'?'Download':'Play'}</a>`:'';
-  return `<article class="card" data-category="${p.category}" data-playable="${!!p.action}">
-  <div class="card-image"><a href="${locationFor(p)}" aria-label="Explore ${escape(p.title)}">${artwork(p,'')}</a>${play}</div>
-  <div class="card-copy"><div class="card-format">${escape(p.format)}</div><h3><a href="${locationFor(p)}">${escape(p.title)}</a></h3><p>${escape(p.summary)}</p></div></article>`;
-}
-
 function write(route, html) {
   const folder=path.join(dist,route);
   mkdirSync(folder,{recursive:true});
   writeFileSync(path.join(folder,'index.html'),html);
 }
-const buttons=[['All projects','All'],['Games','Games'],['Experiments','Experiments'],['Playable','play']].map(([label,val])=>`<button type="button" class="filter" data-filter="${val}" aria-pressed="${val==='All'}">${label}</button>`).join('');
-const panels = projects.map(card).join('');
 const filmProjects=projects.filter(p=>imageExists(p.slug+'.mp4'));
 function filmPoster(project, prefix) {
   const still = project.slug + '-still.webp';
@@ -65,18 +56,15 @@ function filmPoster(project, prefix) {
 const clipDescriptions = {
   'movement-shooter': 'A grapple across the test arena, a weapon switch, and a shot on the move.',
   'feellab': 'The red test car slides around a left-hand bend, straightens up, then drifts into the next turn.',
-  'vampire-survive-together': 'Two players fight through a wave. The aim rings, hit effects, and floating damage numbers show each strike.',
+  'vampire-survive-together': 'Both player cameras capture the same nine seconds. Follow the aiming rings and damage numbers as the attacks land in each view.',
   'sonic-lost-runners': 'Sonic jumps between walls and races past the red obstacles above the islands.'
 };
-const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span aria-hidden="true">▶</span> Watch gameplay</a>`:'';
+const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span aria-hidden="true">▷</span> Watch highlights</a>`:'';
 const reel=filmProjects.length?`<dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="${filmPoster(filmProjects[0],'')}"></video><div class="reel-track" role="group" aria-label="Choose a project clip">${filmProjects.map((p,i)=>`<button data-clip="media/${p.slug}.mp4" data-poster="${filmPoster(p,'')}" aria-pressed="${i===0}">${escape(p.title)}</button>`).join('')}</div></dialog>`:'';
-const galleryOrder = ['movement-shooter','scarab','tikitakalol','sonic-lost-runners','vampire-survive-together','movement-simulation','proxileague','feellab'];
-const galleryProjects = galleryOrder.map(slug => projects.find(project => project.slug === slug)).filter(Boolean);
-const hero = gallery(galleryProjects,escape,filmPoster,reelLink) + reel;
-write('',frame({title: homeTitle,description: homeIntro,prefix:'./',route:'',active:'projects',body:hero+
-  `<section class="archive wrap" id="projects" aria-labelledby="projects-title"><div class="archive-head"><h2 id="projects-title">Project archive<span>.</span></h2>
-  <div class="filters" aria-label="Filter projects">${buttons}</div></div><p class="sr-only" aria-live="polite" id="filter-status"></p><div class="grid">${panels}</div></section>
-  <aside class="bio-strip"><div class="wrap bio-inner"><div><p class="eyebrow"><i></i> About</p><h2>Behind the games<span>.</span></h2></div><div><p>I kept a devlog before university. That’s where I posted our hand-built GALAXY cabinet, my early games, and the story behind Omar the Dragon.</p><a class="text-link" href="about/">Read my story</a></div></div></aside>`}));
+const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','proxileague','movement-simulation'];
+const sequence = sequenceOrder.map(slug => projects.find(project => project.slug === slug));
+const homeBody = gallery(sequence, escape, filmPoster, filmProjects, reelLink) + reel;
+write('',frame({title: homeTitle, description: homeIntro, prefix:'./', route:'', active:'projects', body:homeBody}));
 
 function special(p) {
   if(p.module==='realms') return `<section class="exhibit"><h2>Scarab in motion</h2><div class="trailer-shell"><div class="trailer-cover"><img src="../../media/scarab-day.webp" alt=""><img class="trailer-beetle" src="../../media/scarab-beetle.webp" alt=""><a class="trailer-play" data-scarab-video href="https://www.youtube.com/watch?v=BOE7a6gGEw4" aria-label="Watch Scarab on YouTube"><span aria-hidden="true">▶</span> Watch Scarab</a></div></div><p class="caption"><a class="text-link" href="https://www.youtube.com/watch?v=BOE7a6gGEw4">Open video on YouTube</a></p></section>`;
@@ -125,7 +113,7 @@ for(const p of projects) {
   const playable=p.action ? `<a class="primary" href="${p.action[1]}">${escape(p.action[0])}</a>`:'';
   const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="The original countersteer evidence chart from FeelLab"></a></section>' : '';
   const clip = gameplayExhibit(p);
-  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#projects">All projects</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1>${escape(p.title)}<span>.</span></h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art">${artwork(p,'../../','hero')}</div>
+  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art">${artwork(p,'../../','hero')}</div>
   <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${section(escape(p.sections[1][0]),escape(p.sections[1][1]))}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;
   write(locationFor(p),frame({title:p.title+' — Omar Alhassan',description:p.summary,prefix:'../../',route:locationFor(p),active:'projects',body:story,shareImage:imageExists(p.cover)?p.cover:'arcade.jpg'}));
 }

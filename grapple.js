@@ -1,103 +1,167 @@
-// A damped tether moves the dragon through a map of the real project pages.
+// The Unity controller flings the player toward the midpoint of two separated static anchors.
+// Here the anchors are project destinations and the same interaction runs in a two-dimensional arena.
 export function mountGrapple(dialog) {
-  const board = dialog.querySelector('.flight-board');
-  const dragon = dialog.querySelector('.flight-dragon');
-  const canvas = board.querySelector('canvas'), ctx = canvas.getContext('2d');
-  const gates = [...dialog.querySelectorAll('.flight-gate')];
-  const destination = dialog.querySelector('[data-flight-destination]');
-  const releaseButton = dialog.querySelector('[data-release]');
-  const count = dialog.querySelector('[data-flight-count]'), name = dialog.querySelector('[data-flight-name]');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const visited = new Set(), keys = new Set();
-  const wide = [[.13,.21],[.37,.17],[.63,.18],[.86,.28],[.82,.69],[.56,.75],[.23,.73],[.42,.47]];
-  const narrow = [[.16,.14],[.47,.13],[.80,.21],[.72,.44],[.84,.70],[.54,.82],[.19,.77],[.23,.48]];
-  let w=1,h=1,x=0,y=0,vx=0,vy=0,selected=-1,hooked=false,arrived=false;
-  let frame=0,previous=0,path=[],points=[];
+  const board=dialog.querySelector('.flight-board'), dragon=board.querySelector('.flight-dragon');
+  const canvas=board.querySelector('canvas'), ctx=canvas.getContext('2d');
+  const gates=[...board.querySelectorAll('.flight-gate')];
+  const selectors=[...dialog.querySelectorAll('[data-hook]')];
+  const releaseButton=dialog.querySelector('[data-release]'), destination=dialog.querySelector('[data-flight-destination]');
+  const status=dialog.querySelector('[data-flight-status]'), tally=dialog.querySelector('[data-flight-count]');
+  const desktop=[[.13,.22],[.36,.18],[.62,.17],[.85,.26],[.81,.69],[.57,.76],[.24,.74],[.42,.45]];
+  const mobile=[[.16,.16],[.48,.13],[.82,.21],[.70,.47],[.85,.76],[.51,.80],[.19,.74],[.24,.45]];
+  const colors=['#dda0ff','#ffd072'], labels=['Left','Right'];
+  const hooks=[null,null], pressed=new Set(), visited=new Set(), trail=[];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const still=()=>reduced.matches || document.documentElement.classList.contains('motion-off') || !ctx;
+  let w=0,h=0,x=0,y=0,vx=0,vy=0,active=0,targets=[],frame=0,last=0;
+  let heading=[0,-1],burst=0,near=-1;
 
   function resize() {
-    const oldW=w,oldH=h;
-    w=Math.max(1,board.clientWidth); h=Math.max(1,board.clientHeight);
-    if(w<2||h<2) return;
+    const width=board.clientWidth,height=board.clientHeight;
+    if(!width || !height || (width===w && height===h)) return;
+    x=w?x*width/w:width*.48;y=h?y*height/h:height*.55;
+    if(w) for(const hook of hooks) if(hook) hook.length*=width/w;
+    w=width;h=height;
     const dpr=Math.min(devicePixelRatio||1,2);
-    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
-    ctx?.setTransform(dpr,0,0,dpr,0,0);
-    const layout=w<560?narrow:wide;
-    points=layout.map(([a,b])=>[a*w,b*h]);
-    gates.forEach((g,i)=>{g.style.left=layout[i][0]*100+'%';g.style.top=layout[i][1]*100+'%';});
-    if(oldW<=1) { x=w*.48; y=h*.54; } else {x=x*w/oldW;y=y*h/oldH;}
-    path=[];paint();
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx?.setTransform(dpr,0,0,dpr,0,0);
+    const layout=w<560?mobile:desktop;
+    targets=layout.map(([a,b],i)=>{
+      gates[i].style.left=(a*100)+'%';gates[i].style.top=(b*100)+'%';
+      return [a*w,b*h];
+    });
+    trail.length=0;paint();
   }
-  function reach() {
-    if(arrived || selected<0) return;
-    arrived=true;visited.add(selected);
-    const g=gates[selected];
-    g.dataset.reached='true';
-    count.textContent=visited.size+' of '+gates.length+' reached';
-    name.textContent=g.dataset.name;
-    destination.href=g.dataset.route; destination.hidden=false;
+  function select(slot) {
+    active=slot;
+    selectors.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
   }
-  function hook(index) {
-    selected=index; hooked=true; arrived=false;
-    const g=gates[index], [tx,ty]=points[index];
-    const distance=Math.hypot(tx-x,ty-y)||1;
-    vx-=(ty-y)/distance*85; vy+=(tx-x)/distance*85;
-    name.textContent=g.dataset.name;
-    destination.hidden=true; releaseButton.disabled=false;
-    gates.forEach((gate,i)=>gate.setAttribute('aria-pressed',String(i===index)));
-    if(reduce.matches||!ctx){x=tx;y=ty;vx=0;vy=0;reach();paint();}
-    run();
+  function sync() {
+    const attached=hooks.filter(Boolean).length;
+    dialog.dataset.rig=String(attached);releaseButton.disabled=attached===0;
+    gates.forEach((g,i)=>{
+      const slot=hooks.findIndex(hook=>hook?.index===i);
+      g.setAttribute('aria-pressed',String(slot>=0));
+      if(slot>=0) g.dataset.slot=slot===0?'l':'r'; else delete g.dataset.slot;
+    });
   }
-  function release() {
-    hooked=false;releaseButton.disabled=true;run();
+  function offer(index) {
+    destination.href=gates[index].dataset.route;
+    destination.setAttribute('aria-label','Open '+gates[index].dataset.name);
+    destination.removeAttribute('aria-disabled');destination.tabIndex=0;
+  }
+  function markReached(index) {
+    if(visited.has(index))return;
+    visited.add(index);gates[index].dataset.reached='true';
+    tally.textContent=visited.size+' of '+gates.length+' reached';
+  }
+  function anchor(index,slot) {
+    resize();if(!targets[index])return;
+    const occupied=hooks.findIndex(hook=>hook?.index===index);
+    if(occupied>=0) {
+      hooks[occupied]=null;select(occupied);
+      status.textContent=labels[occupied]+' hook released.';sync();paint();run();return;
+    }
+    const [tx,ty]=targets[index], dx=tx-x,dy=ty-y, span=Math.hypot(dx,dy)||1;
+    const old=hooks[1-slot];
+    hooks[slot]={index,length:Math.max(14,span*(slot===0?.52:.27))};
+    heading=[dx/span,dy/span];near=-1;offer(index);
+    if(!old) {
+      vx-=dy/span*38;vy+=dx/span*38;select(1-slot);
+      status.textContent=labels[slot]+' attached. Choose a second anchor.';
+    }else{
+      status.textContent='Both hooks attached. Release to slingshot.';
+    }
+    if(still() && !old){x=tx;y=ty;markReached(index);}
+    sync();paint();run();
+  }
+  function launch() {
+    if (releaseButton.disabled) return;
+    const [left,right]=hooks;
+    let fired=false;
+    if(left && right) {
+      const a=targets[left.index],b=targets[right.index];
+      const spread=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if(spread>=Math.min(w,h)*.18) {
+        const dx=(a[0]+b[0])/2-x,dy=(a[1]+b[1])/2-y, distance=Math.hypot(dx,dy);
+        const unit=distance>2?[dx/distance,dy/distance]:heading;
+        const tension=Math.min(1,distance/Math.max(30,spread));
+        const speed=Math.min(w,h)*1.12*(1+1.5*tension);
+        vx=unit[0]*speed;vy=unit[1]*speed;burst=1;fired=true;
+        if(still()){x=(a[0]+b[0])/2;y=(a[1]+b[1])/2;}
+      }
+    }
+    hooks.fill(null);select(0);sync();
+    status.textContent=fired?'Slingshot released. Both hooks are free.':'Released. Choose another anchor.';
+    dialog.dataset.lastRelease=fired?'slingshot':'coast';
+    paint();run();
   }
   function paint() {
-    dragon.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) rotate('+Math.max(-18,Math.min(18,vx*.035)).toFixed(1)+'deg)';
+    dragon.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) rotate('+Math.max(-20,Math.min(20,vx*.035))+'deg)';
     if(!ctx)return;
     ctx.clearRect(0,0,w,h);
-    if(path.length>1) {
-      ctx.lineWidth=2;ctx.strokeStyle='rgba(190,122,255,.55)';ctx.beginPath();
-      path.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.stroke();
+    if(trail.length>1){
+      ctx.beginPath();trail.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+      ctx.strokeStyle=burst>.1?'rgba(255,215,126,.86)':'rgba(210,152,255,.62)';ctx.lineWidth=2;ctx.stroke();
     }
-    if(hooked && selected>=0) {
-      const [tx,ty]=points[selected], span=Math.hypot(tx-x,ty-y);
-      ctx.beginPath();ctx.moveTo(x,y);
-      ctx.quadraticCurveTo((tx+x)*.5-vy*.024,(ty+y)*.5+Math.min(24,span*.08)+vx*.018,tx,ty);
-      ctx.lineWidth=2;ctx.strokeStyle='#ffcb6e';ctx.shadowColor='#f18f36';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
-    }
+    hooks.forEach((hook,i)=>{
+      if(!hook)return;
+      const [tx,ty]=targets[hook.index], dx=tx-x,dy=ty-y;
+      const slack=Math.max(0,hook.length-Math.hypot(dx,dy));
+      ctx.beginPath();ctx.moveTo(x+(i?3:-3),y);
+      ctx.quadraticCurveTo(x+dx*.5,y+dy*.5+Math.min(24,slack*.55),tx,ty);
+      ctx.lineWidth=2;ctx.strokeStyle=colors[i];ctx.stroke();
+      ctx.beginPath();ctx.arc(tx,ty,5,0,Math.PI*2);ctx.stroke();
+    });
   }
-  function run(){if(!frame&&dialog.open&&!document.hidden)frame=requestAnimationFrame(tick);}
+  function run(){if(!frame && dialog.open && !document.hidden && !still())frame=requestAnimationFrame(tick);}
   function tick(now) {
-    frame=0;
-    const dt=Math.min(.034,(now-previous)/1000||.016); previous=now;
+    frame=0;if(!dialog.open || document.hidden || still())return;
+    const dt=Math.min(.028,(now-last)/1000||.016);last=now;
+    const attached=hooks.filter(Boolean).length;
     let ax=0,ay=0;
-    if(hooked&&selected>=0){
-      const [tx,ty]=points[selected];
-      ax=(tx-x)*24-vx*7.1;ay=(ty-y)*24-vy*7.1;
-      if(Math.hypot(tx-x,ty-y)<19)reach();
-    }else{ax=-vx*1.1;ay=-vy*1.1;}
-    const left=keys.has('ArrowLeft')||keys.has('a'),right=keys.has('ArrowRight')||keys.has('d');
-    const up=keys.has('ArrowUp')||keys.has('w'),down=keys.has('ArrowDown')||keys.has('s');
-    ax+=(Number(right)-Number(left))*470;ay+=(Number(down)-Number(up))*470;
-    vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;
-    if(x<12||x>w-12){x=Math.max(12,Math.min(w-12,x));vx*=-.42;}
-    if(y<12||y>h-12){y=Math.max(12,Math.min(h-12,y));vy*=-.42;}
-    if(!hooked){const near=points.findIndex(([a,b])=>Math.hypot(a-x,b-y)<17);if(near>=0&&near!==selected){hook(near);reach();}}
-    if(!reduce.matches){path.push([x,y]);if(path.length>26)path.shift();}
+    for(let i=0;i<hooks.length;i++){
+      const hook=hooks[i];if(!hook)continue;
+      const [tx,ty]=targets[hook.index],dx=tx-x,dy=ty-y, distance=Math.hypot(dx,dy)||1;
+      if(attached===1) hook.length=Math.max(7,hook.length-dt*(i===0?36:78));
+      const stretch=Math.max(0,distance-hook.length), force=stretch*(attached===2?9:17);
+      ax+=dx/distance*force;ay+=dy/distance*force;
+    }
+    const horizontal=Number(pressed.has('ArrowRight')||pressed.has('d'))-Number(pressed.has('ArrowLeft')||pressed.has('a'));
+    const vertical=Number(pressed.has('ArrowDown')||pressed.has('s'))-Number(pressed.has('ArrowUp')||pressed.has('w'));
+    const damping=Math.exp(-dt*(attached?2.45:.73));
+    vx=(vx+(ax+horizontal*635)*dt)*damping;vy=(vy+(ay+vertical*635)*dt)*damping;
+    x+=vx*dt;y+=vy*dt;
+    if(x<12||x>w-12){x=Math.max(12,Math.min(w-12,x));vx*=-.48;}
+    if(y<12||y>h-12){y=Math.max(12,Math.min(h-12,y));vy*=-.48;}
+    const candidate=targets.findIndex(([tx,ty])=>Math.hypot(tx-x,ty-y)<18);
+    if(candidate>=0 && candidate!==near){
+      markReached(candidate);if(!attached)offer(candidate);
+    }
+    near=candidate;burst=Math.max(0,burst-dt*1.1);
+    trail.push([x,y]);if(trail.length>25)trail.shift();
     paint();
-    if(keys.size||Math.hypot(vx,vy)>.35||hooked&&!arrived)run();
+    if(pressed.size || Math.hypot(vx,vy)>.8 || attached || burst)run();
+    else {trail.length=0;paint();}
   }
-  function key(e,isDown) {
-    const key=e.key.length===1?e.key.toLowerCase():e.key;
-    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)||e.altKey||e.ctrlKey||e.metaKey)return;
-    e.preventDefault();
-    if(isDown){keys.add(key);run();}else keys.delete(key);
-  }
-  gates.forEach((gate,i)=>gate.addEventListener('click',()=>hook(i)));
-  releaseButton.addEventListener('click',release);
-  dialog.addEventListener('keydown',e=>key(e,true));dialog.addEventListener('keyup',e=>key(e,false));
-  window.addEventListener('blur',()=>keys.clear());
-  document.addEventListener('visibilitychange',()=>{keys.clear();if(!document.hidden){previous=0;run();}});
-  const observer=new ResizeObserver(()=>{if(dialog.open)resize();});observer.observe(board);
-  dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);frame=0;keys.clear();});
-  return ()=>{resize();previous=0;run();};
+  gates.forEach((g,i)=>{
+    g.addEventListener('click',()=>anchor(i,active));
+    g.addEventListener('contextmenu',event=>{event.preventDefault();anchor(i,1);});
+  });
+  selectors.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+  releaseButton.addEventListener('click',launch);
+  dialog.addEventListener('keydown',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey)return;
+    const key=event.key.length===1?event.key.toLowerCase():event.key;
+    if(key==='1'||key==='2'){select(Number(key)-1);return;}
+    if(key==='r' && !event.repeat){launch();return;}
+    if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','w','a','s','d'].includes(key))return;
+    event.preventDefault();pressed.add(key);run();
+  });
+  window.addEventListener('keyup',event=>pressed.delete(event.key.length===1?event.key.toLowerCase():event.key));
+  window.addEventListener('blur',()=>pressed.clear());
+  function stop(){pressed.clear();cancelAnimationFrame(frame);frame=0;last=0;}
+  dialog.addEventListener('close',stop);
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
+  new ResizeObserver(resize).observe(board);
+  return ()=>{resize();last=0;sync();paint();run();};
 }

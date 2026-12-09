@@ -1,26 +1,3 @@
-const filterButtons = [...document.querySelectorAll('[data-filter]')];
-const cards = [...document.querySelectorAll('.card')];
-function applyFilter(selected) {
-  if (!filterButtons.length) return;
-  const valid = filterButtons.some(button => button.dataset.filter === selected);
-  const value = valid ? selected : 'All';
-  for (const button of filterButtons) button.setAttribute('aria-pressed', String(button.dataset.filter === value));
-  for (const card of cards) card.hidden = value !== 'All' && card.dataset.category !== value && !(value === 'play' && card.dataset.playable === 'true');
-  document.querySelector('#filter-status').textContent = cards.filter(card => !card.hidden).length + ' projects shown.';
-}
-function setView(value) {
-  const url = new URL(location.href);
-  if (value === 'All') url.searchParams.delete('view'); else url.searchParams.set('view', value);
-  url.hash = 'projects';
-  history.pushState(null, '', url);
-  applyFilter(value);
-}
-for (const button of filterButtons) button.addEventListener('click', () => setView(button.dataset.filter));
-if (cards.length) {
-  const restore = () => applyFilter(new URL(location.href).searchParams.get('view'));
-  window.addEventListener('popstate', restore);
-  restore();
-}
 const trailer=document.querySelector('[data-scarab-video]');
 if(trailer)trailer.addEventListener('click',e=>{
   e.preventDefault();

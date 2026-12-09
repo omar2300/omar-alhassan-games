@@ -1,47 +1,129 @@
-export function gallery(projects, escape, getPoster, reelLink) {
-  const first = projects[0];
-  const layers = projects.map((project, index) => {
-    const cover = getPoster(project, '');
-    const beetle = project.slug === 'scarab' ? '<img class="gallery-beetle" src="media/scarab-beetle.webp" alt="">' : '';
-    return `<div class="gallery-screen" data-screen data-title="${escape(project.title)}" data-format="${escape(project.format)}"
-      data-route="projects/${project.slug}/" data-accent="${project.color}" aria-hidden="true"
-      style="--screen-accent:${project.color}" ${index ? '' : 'data-front'}>
-      <img class="gallery-art" src="${cover}" alt="" decoding="async" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
-      ${beetle}<span class="screen-glass"></span>
-    </div>`;
-  }).join('');
-  const dots = projects.map((p, index) => `<button type="button" class="gallery-dot" data-project-index="${index}" aria-label="Show ${escape(p.title)}" aria-pressed="${index === 0}"><span></span></button>`).join('');
-  const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-label="Grapple to ${escape(p.title)}"><img loading="lazy" src="${getPoster(p,'')}" alt=""><span>${escape(p.title)}</span></button>`).join('');
-  return `<section class="experience" aria-labelledby="name">
-    <div class="experience-pin">
-      <div class="experience-image"></div><canvas class="light-field" aria-hidden="true"></canvas>
-      <div class="experience-wrap">
-        <div class="experience-copy">
-          <p class="eyebrow"><i></i> Game developer <span>/</span> Copenhagen</p>
-          <h1 id="name"><span class="name-line"><b>Omar</b></span><span class="name-line"><b>Alhassan<em>.</em></b></span></h1>
-          <p class="experience-intro">I build games about movement, competition,<br class="wide-break"> and playing together.</p>
-          <div class="hero-actions"><a class="primary" data-flight-open href="#projects">Play the archive</a><a class="reel-link" href="#projects"><span aria-hidden="true">↓</span> Browse projects</a>${reelLink}</div>
-        </div>
-        <div class="gallery-console" role="region" aria-label="Interactive project gallery" aria-roledescription="carousel">
-          <div class="gallery-space" tabindex="0" aria-label="Project gallery. Drag or use the left and right arrow keys.">
-            <div class="gallery-orbit">${layers}</div><a class="gallery-hit" tabindex="-1" aria-label="Explore ${escape(first.title)}" href="projects/${first.slug}/"></a>
-          </div>
-          <div class="gallery-caption">
-            <div aria-live="polite" aria-atomic="true"><p class="gallery-format">${escape(first.format)}</p><a class="gallery-title" href="projects/${first.slug}/"><span>${escape(first.title)}</span><i aria-hidden="true">↗</i></a></div>
-            <div class="gallery-controls"><button type="button" data-step="-1" aria-label="Previous project">←</button><button type="button" data-step="1" aria-label="Next project">→</button></div>
-          </div>
-          <div class="gallery-track" aria-label="Select a project">${dots}</div>
-        </div>
+// Each chapter stages media from its own game. Titles can break without splitting names in the index.
+const chapters = {
+  'movement-shooter': {
+    title: ['Movement', 'Shooter'], kind: 'velocity', note: 'Two grapples, one launch. Catch a rail, swing wide and carry the speed into the next fight.',
+    link: 'Inside the FPS'
+  },
+  scarab: {
+    title: ['Scarab'], kind: 'paper', note: 'Move a beetle in one world to match a flower in the other. Our team won Judge’s Choice at DM i spiludvikling in 2019.',
+    link: 'Meet the jam team’s game'
+  },
+  tikitakalol: {
+    title: ['TikiTakaLoL'], kind: 'gridplay', note: 'A lane, a region, one champion who fits both. Challenge a friend and claim three squares in a row.',
+    link: 'How the matches work'
+  },
+  feellab: {
+    title: ['FeelLab'], kind: 'drift', note: 'Throw the same car into the same corner. Change the countersteer and see where the rear wheels go.',
+    link: 'See the handling tests'
+  },
+  'vampire-survive-together': {
+    title: ['Vampire', 'Survive Together'], kind: 'twins', note: 'Two cameras follow the same fight. Each player aims independently while the server decides which hits land.',
+    link: 'Inside the co-op prototype'
+  },
+  'sonic-lost-runners': {
+    title: ['Sonic', 'Lost Runners'], kind: 'runner', note: 'Wall-jump above the islands and find the next stretch of track. I built this browser fan game in Godot.',
+    link: 'About the runner'
+  },
+  proxileague: {
+    title: ['ProxiLeague'], kind: 'tracking', note: 'Can a minimap tell you who’s close enough to hear? A vision model turns tiny champion portraits into player positions.',
+    link: 'See the detections'
+  },
+  'movement-simulation': {
+    title: ['Movement', 'Simulation'], kind: 'ghost', note: 'Agents search for a way through a Unity course. I record earlier runs as ghosts so I can compare what each generation learns.',
+    link: 'Explore the simulation'
+  }
+};
+
+function film(p, poster, files) {
+  if (!files.has(p.slug)) return `<img class="scene-film" loading="lazy" decoding="async" src="${poster}" alt="">`;
+  return `<video class="scene-film" data-film="media/${p.slug}.mp4" muted playsinline loop preload="none" poster="${poster}" aria-hidden="true"></video>`;
+}
+
+function gameBoard() {
+  const cells = ['', 'Ionia', 'Noxus', 'Demacia', 'Top', 'Irelia', '', '', 'Mid', 'Ahri', 'Swain', '', 'Support', 'Karma', '', 'Lux'];
+  return '<div class="board-demo">' + cells.map((v,i) =>
+    i < 4 || i % 4 === 0 ? '<small>'+v+'</small>' : '<i class="'+(v ? ([5,9,13].includes(i)?'win':'rival'):'')+'" style="--step:'+({5:0,10:1,9:2,15:3,13:4}[i]||0)+'"><span>'+v+'</span></i>'
+  ).join('') + '</div>';
+}
+
+function stageMedia(p, poster, files) {
+  const art = (src, cls) => `<img class="${cls}" loading="lazy" decoding="async" src="media/${src}" alt="">`;
+  switch (p.slug) {
+    case 'movement-shooter':
+    case 'feellab': {
+      const boss=p.slug==='movement-shooter', model=boss?'movement-boss':'feellab-car';
+      return film(p,poster,files) + `<figure class="cutaway"><canvas data-scroll-model="media/${model}.json" data-subject="${boss?'boss':'car'}" style="background-image:url(media/${model}.webp)"></canvas><figcaption>${boss?'Boss assembly · 64 parts':'Test vehicle · Unity mesh'}</figcaption></figure>`;
+    }
+    case 'scarab':
+      return art('scarab-day.webp','paper-bg')+'<div class="paper-eclipse"></div>'+art('scarab-beetle.webp','paper-actor');
+    case 'tikitakalol':
+      return art('tikitakalol.jpg','scene-film splash') + gameBoard();
+    case 'proxileague':
+      return '<div class="tracker-scope">'+art('proxileague-detections.webp','tracker-image')+'<div class="scan-sweep"></div></div>';
+    case 'movement-simulation':
+      return '<div class="ghost-floor"></div><div class="ghost-model">'+art('simulation.webp','ghost-echo echo-far')+art('simulation.webp','ghost-echo echo-near')+art('simulation.webp','ghost-actual')+'</div>';
+    case 'vampire-survive-together':
+      return '<div class="split-monitors"><div class="monitor-labels"><span>Player 01</span><span>Player 02</span></div>'+film(p,poster,files)+'<div class="stack-view"><canvas width="648" height="858"></canvas><span>Player 01</span><span>Player 02</span></div></div>';
+    default:
+      return film(p,poster,files);
+  }
+}
+
+function scene(p, index, total, escape, getPoster, files) {
+  const item=chapters[p.slug], number=String(index+1).padStart(2,'0');
+  const route='projects/'+p.slug+'/';
+  const action=p.action ? `<a class="scene-action" href="${escape(p.action[1])}">${escape(p.action[0])}<i aria-hidden="true">↗</i></a>` : '';
+  const focus=p.slug==='movement-shooter' ? '<a class="minor-link" data-flight-open href="projects/movement-shooter/#boss">Try the twin grapple<i aria-hidden="true">↗</i></a>' : '';
+  return `<article id="scene-${p.slug}" class="chapter chapter-${item.kind}" data-chapter data-title="${escape(p.title)}" aria-labelledby="title-${p.slug}">
+    <div class="chapter-frame">
+      <div class="chapter-stage" aria-hidden="true">${stageMedia(p,getPoster(p,''),files)}</div><div class="chapter-scrim"></div>
+      <div class="chapter-layout">
+        <div class="chapter-heading"><p class="frame-id"><span>${number} / ${String(total).padStart(2,'0')}</span>${escape(p.format)}</p>
+        <h2 id="title-${p.slug}" style="view-transition-name:title-${p.slug}" aria-label="${escape(p.title)}">${item.title.map(line=>'<span>'+escape(line)+'</span>').join('')}</h2></div>
+        <div class="chapter-note"><p>${escape(item.note)}</p><div class="scene-links">${action}<a class="${action?'minor-link':'scene-action'}" href="${route}">${escape(item.link)}<i aria-hidden="true">↗</i></a>${focus}</div></div>
       </div>
-      <a class="scroll-cue" href="#projects" aria-label="Scroll to the project archive"><span aria-hidden="true"></span>Project archive</a>
     </div>
-  </section>
-  <dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
-    <header><div><h2 id="flight-title">Grapple the archive<span>.</span></h2><p>Tap a project to fire the grapple. Use the arrow keys to steer.</p></div><button class="flight-close" type="button" aria-label="Close playable archive">×</button></header>
-    <div class="flight-board" role="group" aria-label="Project map">
-      <canvas aria-hidden="true"></canvas>
-      <div class="flight-gates">${gates}</div><img class="flight-dragon" src="media/omar-dragon.webp" width="32" height="32" alt="">
-    </div>
-    <footer><div aria-live="polite"><small data-flight-count>0 of 8 reached</small><strong data-flight-name>Choose a project</strong></div><div class="flight-actions"><button type="button" data-release disabled>Release</button><a data-flight-destination class="primary" href="#projects" hidden>Open project</a></div></footer>
+  </article>`;
+}
+
+function flight(projects, escape, getPoster) {
+  const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-pressed="false"><img loading="lazy" src="${getPoster(p,'')}" alt=""><span>${escape(p.title)}</span></button>`).join('');
+  return `<dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
+    <header><div><h2 id="flight-title">Twin grapple</h2><p>Tap two different projects, then release to fling between them. Tap an attached anchor to unhook it. Arrows steer, 1 and 2 select a hook, R releases.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
+    <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" src="media/omar-dragon.webp" width="32" height="32" alt=""></div>
+    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1">Open project ↗</a></div>
+    <div class="rig-readout"><span role="status" data-flight-status>Choose your first anchor.</span><small data-flight-count>0 of ${projects.length} reached</small></div>
   </dialog>`;
+}
+
+export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
+  const files=new Set(filmProjects.map(p=>p.slug));
+  const options=projects.map(p=>`<li><a href="#scene-${p.slug}">${escape(p.title)}</a></li>`).join('');
+  const play=projects.filter(p=>p.action).map(p=>`<a href="${escape(p.action[1])}">${escape(p.title)} <span aria-hidden="true">↗</span></a>`).join('');
+  return `<section class="prologue" aria-labelledby="name"><div class="prologue-pin">
+      <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas><div class="opening-iris" aria-hidden="true"></div>
+      <div class="crest-stage" aria-hidden="true"><div class="crest-orbit"></div>
+      <div class="crest-reel">${['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>`<img src="${getPoster(projects.find(p=>p.slug===slug),'')}" alt="" decoding="async" width="360" height="360">`).join('')}</div>
+      <img class="opening-crest" src="media/omar-dragon.webp" alt="" width="448" height="448" fetchpriority="high"></div>
+      <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
+      <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
+      <p class="prologue-intro">I make games about momentum, competition<br class="wide-break"> and playing together.</p>
+      <div class="opening-actions"><a class="show-link" href="#projects">Explore my projects <i aria-hidden="true">↓</i></a>${reelLink}</div></div>
+      <div class="hero-baseline"><button type="button" class="motion-control" data-motion aria-pressed="false" hidden>Pause motion</button><a href="#projects">Scroll to explore <b aria-hidden="true">↓</b></a></div>
+    </div></section>
+    <section class="sequence" id="projects" aria-label="Project showcase">
+      <nav class="chapter-nav" aria-label="Showcase navigation"><div class="chapter-nav-inner">
+        <details class="chapter-index"><summary>Project index</summary><ol>${options}</ol></details>
+        <span class="now-showing" aria-hidden="true"><b data-progress-number>01</b><i>/</i> ${String(projects.length).padStart(2,'0')} <strong data-progress-title>${escape(projects[0].title)}</strong></span>
+        <button type="button" class="motion-control" data-motion aria-pressed="false" hidden>Pause motion</button></div>
+        <div class="sequence-meter" aria-hidden="true"><i></i></div></nav>
+      <aside class="play-shortcuts" id="play" aria-label="Play or download a game"><div><strong>Play a game</strong>${play}<a href="#projects" data-close-play>Back to showcase ↓</a></div></aside>
+      ${projects.map((p,i)=>scene(p,i,projects.length,escape,getPoster,files)).join('')}
+    </section>
+    ${flight(projects,escape,getPoster)}
+    <aside class="afterword"><div class="afterword-inner">
+      <img loading="lazy" class="cabinet-photo" src="media/galaxy-cabinet.webp" alt="The GALAXY arcade cabinet my team built.">
+      <div><p class="byline">Before university</p><h2>Behind<br>the games</h2>
+      <p>Before these games there was GALAXY, an arcade cabinet we built by hand. I kept the photos, early prototypes and my first dragon animation on my devlog.</p><a class="show-link" href="about/">From the devlog <i aria-hidden="true">↗</i></a></div>
+    </div></aside>`;
 }

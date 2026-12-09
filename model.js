@@ -14,7 +14,7 @@ function transform([x,y,z],m) {
 export async function mountModel(canvas) {
   const context = canvas.getContext('2d');
   if (!context) throw Error('Canvas unavailable');
-  const response=await fetch(canvas.dataset.model);
+  const response=await fetch(canvas.dataset.model || canvas.dataset.scrollModel);
   if (!response.ok) throw Error('Model unavailable');
   const {parts}=await response.json();
   const low=[Infinity,Infinity,Infinity], high=[-Infinity,-Infinity,-Infinity], faces=[];
@@ -33,15 +33,19 @@ export async function mountModel(canvas) {
   if (!faces.length) throw Error('Empty model');
   const center=low.map((n,i)=>(n+high[i])/2);
   const exhibit=canvas.closest('.exhibit');
-  const slider=exhibit.querySelector('[data-rotation]');
-  const spread=exhibit.querySelector('[data-explode]');
-  const weak=exhibit.querySelector('[data-weak-points]');
+  const slider=exhibit?.querySelector('[data-rotation]');
+  const spread=exhibit?.querySelector('[data-explode]');
+  const weak=exhibit?.querySelector('[data-weak-points]');
+  let cameraAngle=326, separation=0;
   const elevation=canvas.dataset.subject==='boss'?.18:canvas.dataset.subject==='car'?.36:.49;
   function draw() {
     const dpr=Math.min(window.devicePixelRatio || 1,2);
-    const w=canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr)), h=canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
-    const angle=Number(slider.value)*Math.PI/180, co=Math.cos(angle),si=Math.sin(angle);
-    const explosion=spread?Number(spread.value)/68:0;
+    const w=Math.max(1,Math.round(canvas.clientWidth*dpr)), h=Math.max(1,Math.round(canvas.clientHeight*dpr));
+    if(canvas.width!==w) canvas.width=w;
+    if(canvas.height!==h) canvas.height=h;
+    context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,w,h);
+    const angle=(slider?Number(slider.value):cameraAngle)*Math.PI/180, co=Math.cos(angle),si=Math.sin(angle);
+    const explosion=spread?Number(spread.value)/68:separation;
     const highlight=weak?.getAttribute('aria-pressed')==='true';
     const ce=Math.cos(elevation),se=Math.sin(elevation);
     let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
@@ -65,6 +69,15 @@ export async function mountModel(canvas) {
       context.lineWidth=.55/zoom;context.strokeStyle=face.fill;context.stroke();
     }
   }
+  new ResizeObserver(draw).observe(canvas);
+  canvas.style.backgroundImage='none';
+  draw();
+  if (!slider) {
+    return (angle, distance=0) => {
+      if(angle===cameraAngle && distance===separation) return;
+      cameraAngle=angle;separation=distance;draw();
+    };
+  }
   let start=null;
   canvas.addEventListener('pointerdown', e=>{start={x:e.clientX,angle:Number(slider.value)};canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener('pointermove',e=>{if(start){slider.value=((start.angle+(e.clientX-start.x)*.6)%360+360)%360;draw()}});
@@ -73,7 +86,4 @@ export async function mountModel(canvas) {
   spread?.addEventListener('input',draw);
   weak?.addEventListener('click',()=>{weak.setAttribute('aria-pressed',String(weak.getAttribute('aria-pressed')!=='true'));draw()});
   for (const control of [slider,spread,weak]) if(control) control.disabled=false;
-  new ResizeObserver(draw).observe(canvas);
-  canvas.style.backgroundImage='none';
-  draw();
 }
