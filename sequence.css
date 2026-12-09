@@ -15,7 +15,7 @@ body>footer { position:relative; }
 .prologue-pin { position:sticky; top:0; height:calc(100svh - 42px); min-height:550px; overflow:clip; isolation:isolate; display:grid; align-items:center; background:#321244; }
 .arcade-wall { position:absolute; inset:0; pointer-events:none; z-index:-1; }
 .arcade-wall {
-  background:linear-gradient(90deg,#170f21eb 1%,#231226c4 32%,#351e4136 66%,#17112588),linear-gradient(0deg,#150f20da,transparent 34%,transparent 86%,#21182866),url("media/arcade.jpg") 65% 54%/cover;
+  background:linear-gradient(90deg,#170f21eb 1%,#231226c4 32%,#351e4136 66%,#17112588),linear-gradient(0deg,#150f20da,transparent 34%,transparent 86%,#21182866),var(--arcade-image,url("media/arcade.jpg")) 65% 54%/cover;
   transform:scale(calc(1.02 + var(--travel,0)*.17)) translateX(calc(var(--travel,0)*-2%));
 }
 .prologue-copy { position:relative; width:min(100%,1650px); margin:auto; padding:24px var(--gutter) 68px; pointer-events:none; transform:translateY(calc(var(--travel,0)*-11vh)); }
@@ -197,6 +197,9 @@ body>footer { position:relative; }
 @media (max-width:380px) {
   .crest-stage { top:23%; width:41vw; }.opening-actions { gap:10px; }
   .show-link { font-size:.74rem; padding:10px; }.opening-actions .reel-link { font-size:.74rem; }.rig-readout {font-size:.68rem;}
+}
+@media (max-width:740px) and (orientation:portrait) {
+  .arcade-wall { --arcade-image:url("media/arcade-portrait.webp"); }
 }
 @media (max-height:520px) and (min-width:600px) {
   .chapter-frame,.prologue-pin { min-height:340px; }.prologue-copy { padding-block:28px 42px; }.prologue h1 { font-size:18vh; }.prologue-intro { margin:8px 0; }.chapter h2 { font-size:15vh; }

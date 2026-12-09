@@ -7,6 +7,15 @@
 .detail-art { overflow:clip; }
 .detail-art .poster { transform:scale(calc(1 + var(--case-shift,0)*.075)); }
 .reading-progress { display:block; position:fixed; z-index:8; top:0; left:0; height:3px; width:100%; pointer-events:none; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,var(--violet),var(--accent)); }
+@supports (animation-timeline:scroll()) and (animation-range:exit-crossing) {
+  @keyframes reader-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  .reading-progress { animation:reader-progress linear both; animation-timeline:scroll(root block); }
+  @media (prefers-reduced-motion:no-preference) {
+    @keyframes reader-zoom { from { transform:scale(1); } to { transform:scale(1.075); } }
+    .detail-art { view-timeline:--cover block; }
+    .detail-art .poster { animation:reader-zoom linear both; animation-timeline:--cover; animation-range:exit-crossing; }
+  }
+}
 .boss-frame { background:radial-gradient(ellipse at 48% 39%,#68506f 0%,#3b3046 48%,#211c2b 82%); }
 .boss-controls { display:flex; flex-wrap:wrap; align-items:center; gap:17px 24px; padding:16px; border-top:1px solid #6c516f; background:#221b2c; }
 .boss-controls label { display:grid; gap:5px; font-size:.8rem; }

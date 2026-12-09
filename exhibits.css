@@ -123,3 +123,77 @@ html:has(.prologue) { overflow-anchor:none; }
   .crest-stage { width:min(26vw,50vh); top:39%; }
   .chapter-paper .paper-actor { top:45%; left:67%; width:35vw; height:69%; }
 }
+
+/* On a touch scroller the outgoing frame sticks under the incoming game.
+   The one-frame overlap is real document geometry, including during a fling. */
+.touch-showcase.motion-on .prologue { height:auto; }
+.touch-showcase.motion-on .prologue-pin { position:relative; height:calc(100svh - 60px); min-height:365px; transform:none; }
+.touch-showcase.motion-on .hero-baseline { bottom:max(14px, env(safe-area-inset-bottom)); }
+.touch-showcase .prologue-light { display:none; }
+.touch-showcase.motion-off .chapter-paper { --dusk:1; }
+.touch-showcase .staged .chapter-nav { opacity:1; }
+.touch-showcase .staged .chapter { height:calc(var(--screen) + 126svh); min-height:0; }
+.touch-showcase .staged .chapter + .chapter { margin-top:calc(0px - var(--screen)); }
+.touch-showcase .staged .chapter:last-child { height:calc(var(--screen) + 68svh); }
+.touch-showcase .staged .chapter .chapter-frame {
+  position:sticky; top:var(--nav-h); height:var(--screen); min-height:0;
+  transform:none; opacity:1; clip-path:none; pointer-events:auto;
+}
+.touch-showcase .staged .chapter-layout { pointer-events:none; }
+.touch-showcase .staged .chapter-note { pointer-events:auto; }
+.touch-showcase .staged .chapter-heading,.touch-showcase .staged .chapter-note { opacity:1; transform:none; }
+.touch-showcase .staged .chapter-stage>.scene-film,.touch-showcase .staged .scarab-grain { transform:none; }
+.touch-showcase .staged .chapter-paper .paper-actor { translate:none; scale:none; }
+.touch-showcase .chapter-paper .paper-actor { filter:drop-shadow(4px 8px 5px #27173166); }
+.touch-showcase .chapter-paper .dusk-plane .scarab-grain { mix-blend-mode:normal; opacity:.19; }
+
+@supports (animation-timeline:view()) and (animation-range:entry 0% contain 50%) {
+  .touch-showcase .staged { view-timeline:--gallery block; view-timeline-inset:var(--nav-h) 0; }
+  .touch-showcase .staged .chapter { view-timeline:--game block; view-timeline-inset:var(--nav-h) 0; }
+  .touch-showcase.motion-on .prologue { view-timeline:--arcade block; }
+  @keyframes phone-arcade { from { transform:scale(1.02); } to { transform:translateY(3%) scale(1.10); } }
+  .touch-showcase.motion-on .arcade-wall {
+    animation:phone-arcade linear both; animation-timeline:--arcade; animation-range:exit;
+  }
+  @keyframes phone-heading { from { opacity:.3; transform:translate3d(var(--from-x,-5vw),24px,0); } to { opacity:1; transform:none; } }
+  @keyframes phone-note { from { opacity:.35; transform:translateY(18px); } to { opacity:1; transform:none; } }
+  .touch-showcase .staged :is(.chapter-paper,.chapter-runner,.chapter-ghost) { --from-x:5vw; }
+  .touch-showcase .staged .chapter-heading {
+    animation:phone-heading linear both; animation-timeline:--game; animation-range:entry 12% entry 78%;
+  }
+  .touch-showcase .staged .chapter-note {
+    animation:phone-note linear both; animation-timeline:--game; animation-range:entry 38% entry 88%;
+  }
+  @keyframes phone-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  .touch-showcase .staged .sequence-meter i {
+    animation:phone-progress linear both; animation-timeline:--gallery; animation-range:contain;
+  }
+  @keyframes phone-cutaway { from { opacity:0; transform:translate3d(12%,0,0) rotate(3deg); } to { opacity:1; transform:none; } }
+  .touch-showcase .staged .cutaway {
+    animation:phone-cutaway linear both; animation-timeline:--game; animation-range:entry 85% contain 22%;
+  }
+  @keyframes phone-board { from { transform:translateY(-50%) perspective(900px) rotateY(-12deg) rotateZ(3deg); } to { transform:translateY(-50%) perspective(900px) rotateY(5deg); } }
+  @keyframes phone-square { from { opacity:0; } to { opacity:1; } }
+  .touch-showcase .staged .board-demo {
+    animation:phone-board linear both; animation-timeline:--game; animation-range:entry 65% contain 46%;
+  }
+  .touch-showcase .staged .board-demo :is(.win,.rival)::before,.touch-showcase .staged .board-demo :is(.win,.rival) span {
+    animation:phone-square linear both; animation-timeline:--game;
+    animation-range:contain calc(var(--step)*7%) contain calc(var(--step)*7% + 6%);
+  }
+  @keyframes phone-dusk {
+    from { clip-path:polygon(124% 0,150% 0,150% 100%,103% 100%); }
+    to { clip-path:polygon(-24% 0,150% 0,150% 100%,-45% 100%); }
+  }
+  @keyframes phone-rim { from { transform:translateX(100%); } to { transform:translateX(-48%); } }
+  @keyframes phone-paper { from { transform:translate(-50%,-50%) rotate(-12deg); } to { transform:translate(-43%,-50%) rotate(9deg); } }
+  .touch-showcase .staged .dusk-plane { animation:phone-dusk linear both; }
+  .touch-showcase .staged .scarab-rim { clip-path:polygon(21.6% 0,24% 0,3% 100%,.6% 100%); animation:phone-rim linear both; }
+  .touch-showcase .staged .chapter-paper .chapter-scrim { animation:phone-square linear reverse both; }
+  .touch-showcase .staged :is(.dusk-plane,.scarab-rim),.touch-showcase .staged .chapter-paper .chapter-scrim {
+    animation-timeline:--game; animation-range:entry 96% contain 40%;
+  }
+  .touch-showcase .staged .chapter-paper .paper-actor {
+    animation:phone-paper linear both; animation-timeline:--game; animation-range:entry 70% contain 50%;
+  }
+}

@@ -49,7 +49,6 @@ function gameBoard() {
 }
 
 function stageMedia(p, poster, files) {
-  const art = (src, cls) => `<img class="${cls}" loading="lazy" decoding="async" src="media/${src}" alt="">`;
   switch (p.slug) {
     case 'movement-shooter':
     case 'feellab': {
@@ -59,7 +58,7 @@ function stageMedia(p, poster, files) {
     case 'scarab':
       return scarabPortrait('');
     case 'tikitakalol':
-      return art('tikitakalol.jpg','scene-film splash') + gameBoard();
+      return '<img class="scene-film splash" loading="lazy" decoding="async" src="media/tikitakalol-gallery.webp" alt="">' + gameBoard();
     case 'proxileague':
       return voiceLab();
     case 'movement-simulation':
@@ -91,8 +90,8 @@ function scene(p, index, total, escape, getPoster, files) {
   </article>`;
 }
 
-function flight(projects, escape, getPoster) {
-  const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-pressed="false"><img loading="lazy" src="${getPoster(p,'')}" alt=""><span>${escape(p.title)}</span></button>`).join('');
+function flight(projects, escape, thumbnail) {
+  const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-pressed="false"><img loading="lazy" src="${thumbnail(p)}" alt=""><span>${escape(p.title)}</span></button>`).join('');
   return `<dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
     <header><div><h2 id="flight-title">Twin grapple</h2><p>Hook one or two projects. Tap the field or press F to fire and build tension. Drag back and let go to fling, or press Space to release both hooks. Arrows steer.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
     <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" draggable="false" src="media/omar-dragon.webp" width="32" height="32" alt=""><label class="rig-tension">Tension <meter min="0" max="100" value="0"></meter><span data-tension-value aria-hidden="true">0%</span></label></div>
@@ -103,12 +102,17 @@ function flight(projects, escape, getPoster) {
 
 export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
   const files=new Set(filmProjects.map(p=>p.slug));
+  const thumbnail=p=>p.slug==='tikitakalol' ? 'media/tikitakalol-crest.webp' : getPoster(p,'');
+  const crest=['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>{
+    const poster=thumbnail(projects.find(p=>p.slug===slug));
+    return `<img src="${poster}" alt="" decoding="async" width="360" height="360">`;
+  }).join('');
   const options=projects.map(p=>`<li><a href="#scene-${p.slug}">${escape(p.title)}</a></li>`).join('');
   const play=projects.filter(p=>p.action).map(p=>`<a href="${escape(p.action[1])}">${escape(p.title)} <span aria-hidden="true">↗</span></a>`).join('');
   return `<section class="prologue" aria-labelledby="name"><div class="prologue-pin">
       <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas>
       <div class="crest-stage" data-ident><div class="crest-orbit" aria-hidden="true"></div>
-      <div class="crest-reel" aria-hidden="true">${['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>`<img src="${getPoster(projects.find(p=>p.slug===slug),'')}" alt="" decoding="async" width="360" height="360">`).join('')}</div>
+      <div class="crest-reel" aria-hidden="true">${crest}</div>
       ${logoMark('',true)}${logoButton('')}</div>
       <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
       <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
@@ -125,7 +129,7 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
       <aside class="play-shortcuts" id="play" aria-label="Play or download a game"><div><strong>Play a game</strong>${play}<a href="#projects" data-close-play>Back to showcase ↓</a></div></aside>
       ${projects.map((p,i)=>scene(p,i,projects.length,escape,getPoster,files)).join('')}
     </section>
-    ${flight(projects,escape,getPoster)}
+    ${flight(projects,escape,thumbnail)}
     <aside class="afterword"><div class="afterword-inner">
       <img loading="lazy" class="cabinet-photo" src="media/galaxy-cabinet.webp" alt="The GALAXY arcade cabinet my team built.">
       <div><p class="byline">Before university</p><h2>Behind<br>the games</h2>

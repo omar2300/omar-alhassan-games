@@ -242,13 +242,15 @@ function mountPlaytest(group) {
 function mountReader() {
   const bar=document.createElement('span');
   bar.className='reading-progress'; bar.setAttribute('aria-hidden','true'); document.body.append(bar);
+  if(CSS.supports('animation-timeline: scroll()') && CSS.supports('animation-range: exit-crossing'))return;
   const art=document.querySelector('.detail-art');
   let pending=false;
   function update() {
     pending=false;
     const ratio=scrollY / Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const cover=art && !reduced.matches ? Math.max(0,Math.min(1,-art.getBoundingClientRect().top/innerHeight)) : 0;
     bar.style.transform='scaleX('+ Math.min(1,Math.max(0,ratio)) +')';
-    if(!reduced.matches && art) art.style.setProperty('--case-shift',Math.max(0,Math.min(1,-art.getBoundingClientRect().top/innerHeight)).toFixed(3));
+    if(art) art.style.setProperty('--case-shift',cover.toFixed(3));
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
   window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);update();
