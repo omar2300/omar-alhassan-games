@@ -28,18 +28,51 @@ if (experience) {
 if (document.querySelector('.detail')) mountReader();
 for(const ident of document.querySelectorAll('[data-ident]')) mountIdent(ident);
 for(const playtest of document.querySelectorAll('[data-frog-playtest]')) mountPlaytest(playtest);
-for(const cues of document.querySelectorAll('.film-cues')) {
+for(const cues of document.querySelectorAll('.film-cues')) mountClipCues(cues);
+
+async function fetchClip(url){
+  const response=await fetch(url);
+  if(!response.ok)throw Error('Could not load the clip');
+  return response.blob();
+}
+
+function mountClipCues(cues) {
   const video=cues.parentElement.querySelector('video');
-  let pending=null;
-  function seek(){
-    if(video.readyState<1 || pending===null)return;
-    video.currentTime=pending;pending=null;
+  const sources=[...video.querySelectorAll('source')];
+  let buffer=null,blobURL=null,request=0;
+  async function loadBuffer(url){
+    const blob=await fetchClip(url);
+    blobURL=URL.createObjectURL(blob);
+    await new Promise((resolve,reject)=>{
+      const cleanup=()=>{video.removeEventListener('loadedmetadata',ready);video.removeEventListener('error',error);};
+      const ready=()=>{cleanup();resolve();};
+      const error=()=>{cleanup();reject(Error('Could not decode the replay'));};
+      video.addEventListener('loadedmetadata',ready);video.addEventListener('error',error);
+      video.preload='auto';video.src=blobURL;video.load();
+    });
   }
-  video.addEventListener('loadedmetadata',seek);
   cues.hidden=false;
-  for(const button of cues.querySelectorAll('button')) button.addEventListener('click',()=>{
-    pending=Number(button.dataset.filmCue);seek();
+  for(const button of cues.querySelectorAll('button')) button.addEventListener('click',async()=>{
+    const attempt=++request,time=Number(button.dataset.filmCue);
+    const ready=video.seekable.length && video.seekable.end(video.seekable.length-1)>=time;
+    if(!ready || buffer){
+      cues.setAttribute('aria-busy','true');
+      try{
+        // A complete short clip remains seekable when a host only offers full-file responses.
+        const source=sources.find(s=>!s.media || matchMedia(s.media).matches);
+        buffer ||= loadBuffer(source.src);
+        await buffer;
+      }catch{
+        buffer=null;
+        if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;video.removeAttribute('src');video.load();}
+      }finally{if(attempt===request)cues.removeAttribute('aria-busy');}
+    }
+    if(attempt!==request)return;
+    video.currentTime=time;
     video.play().catch(()=>{});
+  });
+  window.addEventListener('pagehide',event=>{
+    if(!event.persisted && blobURL)URL.revokeObjectURL(blobURL);
   });
 }
 
@@ -113,29 +146,59 @@ function mountIdent(ident) {
 
 function mountPlaytest(group) {
   const game=group.querySelector('[data-frog-game]'),wheel=group.querySelector('[data-frog-wheel]');
-  let running=false;
+  const start=group.querySelector('[data-frog-start]');
+  const source=[game.getAttribute('src'),wheel.dataset.frogWheel];
+  const cameras=[game,wheel],urls=[];
+  let running=false,preparation=null;
+  function prepare(){
+    preparation ||= Promise.all(source.map(fetchClip)).then(blobs=>{
+      for(const [i,clip] of blobs.entries()){
+        const url=URL.createObjectURL(clip);urls.push(url);
+        cameras[i].preload='auto';cameras[i].src=url;
+      }
+    }).catch(()=>{
+      wheel.src=source[1];wheel.preload='auto';
+    });
+    return preparation;
+  }
+  start.hidden=false;game.controls=false;
+  start.addEventListener('click',async()=>{
+    if(start.getAttribute('aria-busy')==='true')return;
+    start.setAttribute('aria-busy','true');start.textContent='Loading run';
+    await prepare();
+    const restoreFocus=document.activeElement===start;
+    start.hidden=true;game.controls=true;
+    if(restoreFocus)game.focus({preventScroll:true});
+    game.play().catch(()=>{});
+  });
+  if(!navigator.connection?.saveData){
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){observer.disconnect();prepare();}
+    },{rootMargin:'150px'});
+    observer.observe(group);
+  }
   function synchronize(force=false){
     if(wheel.readyState<1)return;
-    if(force||Math.abs(game.currentTime-wheel.currentTime)>.12)wheel.currentTime=game.currentTime;
+    const seekable=wheel.seekable;
+    if(seekable.length && seekable.end(seekable.length-1)>=game.currentTime && (force||Math.abs(game.currentTime-wheel.currentTime)>.12))wheel.currentTime=game.currentTime;
     wheel.playbackRate=game.playbackRate;
-  }
-  function loadWheel(){
-    if(!wheel.getAttribute('src'))wheel.src=wheel.dataset.frogWheel;
   }
   function follow(){
     synchronize();
     if(running && !game.paused && !game.seeking && wheel.paused)wheel.play().catch(()=>{});
   }
-  game.addEventListener('play',loadWheel);
   game.addEventListener('playing',()=>{running=true;follow();});
-  game.addEventListener('seeking',()=>{running=false;wheel.pause();loadWheel();synchronize(true);});
+  game.addEventListener('seeking',()=>{running=false;wheel.pause();synchronize(true);});
   game.addEventListener('seeked',()=>{synchronize(true);if(game.paused)wheel.pause();});
   for(const event of ['pause','waiting','ended'])game.addEventListener(event,()=>{running=false;wheel.pause();synchronize();});
   game.addEventListener('timeupdate',follow);
   game.addEventListener('ratechange',()=>synchronize());
   wheel.addEventListener('loadedmetadata',()=>synchronize(true));
   wheel.addEventListener('canplay',follow);
-  window.addEventListener('pagehide',()=>{game.pause();wheel.pause();});
+  window.addEventListener('pagehide',event=>{
+    game.pause();wheel.pause();
+    if(!event.persisted)for(const url of urls)URL.revokeObjectURL(url);
+  });
 }
 
 function mountReader() {

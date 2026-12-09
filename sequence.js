@@ -4,7 +4,7 @@ const clamp = value => Math.max(0, Math.min(1, value));
 
 // On a narrow screen, recompose the two clean camera panes from the same decoded frame.
 function fitTwinCameras(monitors) {
-  const narrow=matchMedia('(max-width:740px) and (min-height:510px)');
+  const narrow=matchMedia('(max-width:740px) and (min-height:510px), (min-width:741px) and (max-aspect-ratio:1/1)');
   const canvas=monitors.querySelector('canvas'), film=monitors.querySelector('video');
   if(!film || !canvas)return;
   const ctx=canvas.getContext('2d',{alpha:false});

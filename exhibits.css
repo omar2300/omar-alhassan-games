@@ -78,6 +78,10 @@ html:has(.prologue) { overflow-anchor:none; }
 .frog-story { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); align-items:center; gap:clamp(26px,5vw,85px); }
 .frog-spread { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(0,1fr); gap:12px; align-items:end; }
 .frog-spread video { display:block; width:100%; height:auto; background:#19161e; }
+.frog-screen { position:relative; }
+.frog-start { position:absolute; bottom:10px; left:10px; display:inline-flex; align-items:center; gap:7px; min-height:36px; border:1px solid #f4c478; border-radius:20px; padding:6px 13px; color:#ffe8b5; background:#221927ed; font:700 .77rem/1.1 Arial,sans-serif; cursor:pointer; }
+.frog-start::before { content:""; border-block:4px solid transparent; border-left:6px solid currentColor; }
+.frog-start[hidden] { display:none; }
 .frog-spread figcaption span { font-weight:400; color:#c0aebc; }
 .frog-spread figure:nth-child(2) { border-top:2px solid #f5b054; padding-top:6px; }
 .film-cues { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
