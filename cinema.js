@@ -90,74 +90,96 @@ function mountClipCues(cues) {
 }
 
 function mountIdent(ident) {
-  // The film carries the original sparks. The registered dragon underneath stays at its native resolution.
-  const film=document.createElement('video');
-  film.muted=true;film.playsInline=true;film.preload='none';
-  const control=ident.querySelector('[data-logo-play]');
-  const label=control.querySelector('span');
-  const canvas=ident.querySelector('canvas[data-logo-film]');
-  const output=canvas.getContext('2d');
-  if(!output)return;
-  const strip=document.createElement('canvas');
-  const input=strip.getContext('2d',{willReadFrequently:true});
-  if(!input)return;
-  const side=canvas.width;
-  strip.width=2*side;strip.height=side;
-  const pixels=output.createImageData(side,side);
-  let started=false,requested=false,failed=false,request=0,frame=0,lastTime=-1;
+  const control = ident.querySelector('[data-logo-play]');
+  const label = control.querySelector('span');
+  const drawing = ident.querySelector('[data-lightning]');
+  const art = drawing?.querySelector('.ident-art');
+  if (!art?.animate || !HTMLImageElement.prototype.decode || !URL.createObjectURL) return;
 
-  // The left half carries light only. The right half is its opacity mask.
-  function draw(){
-    if(film.readyState<2)return;
-    const time=Math.floor(film.currentTime*100/3);
-    if(time===lastTime)return;
-    input.drawImage(film,0,0,strip.width,side);
-    const packed=input.getImageData(0,0,strip.width,side).data;
-    const rgba=pixels.data;
-    let dest=0;
-    for(let row=0;row<side;row++){
-      let colour=row*strip.width*4,matte=colour+side*4;
-      for(let x=0;x<side;x++,colour+=4,matte+=4,dest+=4){
-        rgba[dest]=packed[colour];rgba[dest+1]=packed[colour+1];rgba[dest+2]=packed[colour+2];
-        const opacity=packed[matte];rgba[dest+3]=opacity<5?0:opacity>251?255:opacity;
-      }
+  let clip, bolts, objectURL;
+  let request = 0, playing = false, played = false, useFilm = false;
+  let animations = [];
+
+  function load() {
+    clip ??= fetchClip(drawing.dataset.lightning).catch(error => {
+      clip = null;
+      throw error;
+    });
+    return clip;
+  }
+
+  function stop() {
+    request++;
+    playing = false;
+    for (const animation of animations) {
+      animation.onfinish = null;
+      animation.cancel();
     }
-    output.putImageData(pixels,0,0);
-    const opening=Math.min(1,film.currentTime/.33);
-    const reveal=Math.min(1,Math.max(0,(film.currentTime-3.63)/.90));
-    ident.style.setProperty('--mark-reveal',String(Math.max(1-opening*opening*(3-2*opening),reveal)));
-    lastTime=time;
-    ident.setAttribute('data-playing','');
+    animations = [];
+    bolts?.remove();
+    bolts = null;
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = null;
+    ident.removeAttribute('data-playing');
+    control.removeAttribute('aria-busy');
+    label.textContent = useFilm ? 'Open logo film' : played ? 'Replay logo animation' : 'Play logo animation';
   }
-  function animate(){
-    if(!requested)return;
-    draw();frame=requestAnimationFrame(animate);
+
+  function warm() {
+    if (!navigator.connection?.saveData) load().catch(() => {});
   }
-  function stop(){
-    request++;requested=false;cancelAnimationFrame(frame);lastTime=-1;
-    film.pause();ident.removeAttribute('data-playing');ident.style.removeProperty('--mark-reveal');control.removeAttribute('aria-busy');
-    label.textContent=failed?'Open logo film':started?'Replay logo animation':'Play logo animation';
-  }
-  control.addEventListener('click',event=>{
-    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||failed)return;
+  control.addEventListener('pointerenter', warm, {once:true});
+  control.addEventListener('focus', warm, {once:true});
+  control.addEventListener('click', async event => {
+    if (useFilm || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if(requested){stop();return;}
-    const attempt=++request;
-    requested=true;control.setAttribute('aria-busy','true');
-    label.textContent='Stop animation';
-    if(!film.getAttribute('src'))film.src=canvas.dataset.logoFilm;
-    film.currentTime=0;
-    film.play().then(()=>{
-      if(attempt!==request)return;
-      started=true;control.removeAttribute('aria-busy');animate();
-    }).catch(()=>{if(attempt===request)stop();});
+    if (playing) { stop(); return; }
+    const attempt = ++request;
+    playing = true;
+    ident.setAttribute('data-playing', '');
+    control.setAttribute('aria-busy', 'true');
+    label.textContent = 'Stop animation';
+    try {
+      const source = await load();
+      if (attempt !== request) return;
+      // A fresh object URL restarts the original lightning at frame one on every replay.
+      objectURL = URL.createObjectURL(source);
+      bolts = new Image();
+      bolts.className = 'ident-bolts';
+      bolts.alt = '';
+      bolts.setAttribute('aria-hidden', 'true');
+      bolts.src = objectURL;
+      await bolts.decode();
+      if (attempt !== request) return;
+      drawing.prepend(bolts);
+      control.removeAttribute('aria-busy');
+      played = true;
+      // 113 original lightning frames at 30 ms each. All coloured artwork comes from the HD image.
+      const timing = {duration:3390, fill:'both'};
+      animations.push(art.animate([
+        {opacity:1, offset:0, easing:'ease-in-out'}, {opacity:0, offset:.08},
+        {opacity:0, offset:.60, easing:'ease-in-out'}, {opacity:1, offset:.90}, {opacity:1, offset:1}
+      ], timing));
+      animations.push(bolts.animate([
+        {opacity:1, offset:0}, {opacity:1, offset:.80, easing:'ease-in-out'}, {opacity:0, offset:1}
+      ], timing));
+      animations[0].onfinish = stop;
+    } catch {
+      if (attempt !== request) return;
+      useFilm = true;
+      stop();
+      location.assign(control.href);
+    }
   });
-  film.addEventListener('ended',stop);
-  film.addEventListener('error',()=>{failed=true;stop();});
-  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)stop();}).observe(ident);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  for(const button of document.querySelectorAll('[data-motion],[data-open-reel]'))button.addEventListener('click',stop);
-  window.addEventListener('pagehide',stop);
+  let visible = false;
+  new IntersectionObserver(([entry]) => {
+    if (visible && !entry.isIntersecting) stop();
+    visible = entry.isIntersecting;
+  }).observe(ident);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  for (const button of document.querySelectorAll('[data-motion],[data-open-reel]')) button.addEventListener('click', stop);
+  reduced.addEventListener('change', stop);
+  window.addEventListener('pagehide', stop);
 }
 
 function mountPlaytest(group) {

@@ -12,19 +12,17 @@ html:has(.prologue) { overflow-anchor:none; }
 .prologue-copy { z-index:2; }
 .crest-stage { z-index:1; pointer-events:none; }
 .hero-baseline { z-index:2; }
-.ident-mark>img,.ident-mark .dragon-film { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-.dragon-film { display:none; }
-[data-ident][data-playing] .dragon-film { display:block; }
-[data-ident][data-playing] .ident-mark>img { opacity:var(--mark-reveal,1); }
-.crest-reel { transition:opacity .22s ease-out; }
-.crest-stage[data-playing] .crest-reel { opacity:0; }
+.ident-mark { isolation:isolate; }
+.ident-mark>.ident-art { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; z-index:1; }
+/* The 440 px dragon is centered inside 504 px of original lightning footage. */
+.ident-mark>.ident-bolts { position:absolute; top:-7.2727%; left:-7.2727%; width:114.5455%; height:114.5455%; max-width:none; max-height:none; object-fit:contain; pointer-events:none; z-index:0; }
 .ident-control { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:max-content; max-width:100%; min-height:36px; border:1px solid #bf9a806e; border-radius:30px; background:#201726ed; color:#ffdf9a; font:700 .73rem/1.1 Arial,sans-serif; padding:7px 13px; pointer-events:auto; }
 .ident-control:hover,.ident-control:focus-visible { background:#372739; color:#fff2ce; border-color:#ffd578; }
 .ident-control i { width:7px; height:8px; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%); }
 [data-ident][data-playing] .ident-control i { clip-path:none; }
 .crest-stage .ident-control { position:absolute; top:98%; left:50%; transform:translateX(-50%); }
 .signature-stage { position:relative; aspect-ratio:16/9; }
-.signature-stage .ident-mark { position:relative; width:100%; height:100%; max-height:250px; }
+.signature-stage .ident-mark { position:relative; height:100%; max-height:250px; aspect-ratio:1; }
 .signature .ident-control { margin-top:15px; }
 .archive-jumps,.archive-end { display:flex; flex-wrap:wrap; gap:10px 24px; }
 .archive-jumps { margin-top:15px; font-size:.84rem; }

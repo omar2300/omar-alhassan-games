@@ -47,12 +47,11 @@ export function scarabExhibit(prefix) {
 
 export function logoMark(prefix, opening = false) {
   const alt = opening ? '' : "Omar's purple dragon curled into a gold letter O";
-  return `<div class="ident-mark${opening ? ' opening-crest' : ''}">
-    <img src="${prefix}media/omar-dragon-hd.webp" width="810" height="810" alt="${alt}"${opening ? ' fetchpriority="high"' : ''}>
-    <canvas class="dragon-film" data-logo-film="${prefix}media/dragon-light.mp4" width="384" height="384" aria-hidden="true"></canvas>
+  return `<div class="ident-mark${opening ? ' opening-crest' : ''}" data-lightning="${prefix}media/dragon-bolts.webp">
+    <img class="ident-art" src="${prefix}media/omar-dragon-hd.webp" width="810" height="810" alt="${alt}"${opening ? ' fetchpriority="high"' : ''}>
   </div>`;
 }
 
 export function logoButton(prefix) {
-  return `<a class="ident-control" data-logo-play href="${prefix}media/dragon-ident.mp4"><i aria-hidden="true"></i><span>Play logo animation</span></a>`;
+  return `<a class="ident-control" data-logo-play href="${prefix}media/dragon-ident.mp4?cut=lightning"><i aria-hidden="true"></i><span>Play logo animation</span></a>`;
 }
