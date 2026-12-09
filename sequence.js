@@ -170,29 +170,24 @@ export function mountSequence(opening) {
   }
   function schedule() { if(!pending) pending=requestAnimationFrame(update); }
   function invalidate() { measured=false;schedule(); }
-  function setMotion(keepPlace) {
-    const current=chapters[active], visible=current && scrollY+rail>=chapters[0].start && scrollY<sequenceEnd;
-    const before=visible?current.node.getBoundingClientRect().top:0;
-    document.documentElement.classList.toggle('motion-on',moving());
-    document.documentElement.classList.toggle('motion-off',!moving());
+  function setMotion() {
+    const on=moving();
+    sequence.classList.toggle('staged',on);
+    document.documentElement.classList.toggle('motion-on',on);
+    document.documentElement.classList.toggle('motion-off',!on);
     for(const button of controls) {
       button.hidden=false;
       button.textContent=moving()?'Pause motion':'Resume motion';
       button.setAttribute('aria-pressed',String(!moving()));
     }
-    if(keepPlace && visible) {
-      const top=current.node.getBoundingClientRect().top+scrollY;
-      const offset=Math.min(Math.max(0,rail-before),Math.max(0,current.node.offsetHeight-current.frame.offsetHeight));
-      window.scrollTo({top:top-rail+offset,behavior:'instant'});
-    }
-    measured=false;blockedPlayer=null;update();
+    blockedPlayer=null;measured=false;update();
   }
   controls.forEach(button=>button.addEventListener('click',()=>{
     override=moving()?'off':'on';
     try {sessionStorage.setItem('showcase-motion',override);}catch{}
-    setMotion(true);
+    setMotion();
   }));
-  reduced.addEventListener('change',()=>{override=null;try{sessionStorage.removeItem('showcase-motion');}catch{}setMotion(true);});
+  reduced.addEventListener('change',()=>{override=null;try{sessionStorage.removeItem('showcase-motion');}catch{}setMotion();});
   function checkPlay() {
     const url=new URL(location.href);
     if(url.searchParams.get('view')==='play') {
@@ -212,5 +207,5 @@ export function mountSequence(opening) {
   window.addEventListener('hashchange',checkPlay);
   document.addEventListener('visibilitychange',schedule);
   window.addEventListener('pageshow',invalidate);
-  checkPlay();setMotion(false);
+  checkPlay();setMotion();
 }

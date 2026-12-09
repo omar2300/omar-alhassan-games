@@ -56,7 +56,7 @@ body>footer { position:relative; }
 .hero-baseline { position:absolute; bottom:21px; left:var(--gutter); right:var(--gutter); display:flex; justify-content:space-between; align-items:center; gap:20px; color:#ffedc8; border-top:1px solid #f5ceee66; padding-top:12px; }
 .hero-baseline a { display:inline-flex; align-items:center; gap:11px; }
 .hero-baseline b { font-size:1rem; }
-.sequence { position:relative; isolation:isolate; background:var(--ink); }
+.sequence { position:relative; isolation:isolate; background:var(--ink); overflow-anchor:none; }
 .chapter-nav { height:var(--nav-h); position:sticky; top:0; z-index:12; color:#fbeada; background:linear-gradient(105deg,#3b1a50,#361542 60%,#51234e); }
 .chapter-nav-inner { width:min(100%,1650px); padding:0 var(--gutter); height:100%; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:18px; }
 .chapter-nav summary,.motion-control { cursor:pointer; padding:10px 0; color:inherit; }
@@ -243,14 +243,12 @@ body>footer { position:relative; }
   .chapter-frame,.prologue-pin { min-height:340px; }.prologue-copy { padding-block:28px 42px; }.prologue h1 { font-size:18vh; }.prologue-intro { margin:8px 0; }.chapter h2 { font-size:15vh; }.chapter-twins h2 {font-size:9vh;}
   .chapter-layout { padding-block:20px; gap:9px; }.chapter-note p { font-size:.86rem; }
 }
-.motion-off .chapter,.motion-off .prologue { height:auto; min-height:0; }
-.motion-off .chapter+.chapter { margin-top:0; }.motion-off .chapter-frame,.motion-off .prologue-pin { position:relative; top:0; }
 .motion-off .cutaway { display:none; }.motion-off .board-demo i::before { opacity:1; }
 @media (prefers-reduced-motion:reduce) {
   :root { scroll-behavior:auto; }
-  html:not(.motion-on) .chapter,html:not(.motion-on) .prologue { height:auto; min-height:0; }
-  html:not(.motion-on) .chapter+.chapter { margin-top:0; }
-  html:not(.motion-on) .chapter-frame,html:not(.motion-on) .prologue-pin { position:relative; top:0; }
+  html:not(.motion-on):not(.motion-off) .chapter,html:not(.motion-on):not(.motion-off) .prologue { height:auto; min-height:0; }
+  html:not(.motion-on):not(.motion-off) .chapter+.chapter { margin-top:0; }
+  html:not(.motion-on):not(.motion-off) .chapter-frame,html:not(.motion-on):not(.motion-off) .prologue-pin { position:relative; top:0; }
 }
 /* Incoming and outgoing worlds share the same camera plane for the duration of a cut.
    The articles themselves keep their normal document positions for anchors and keyboard users. */
