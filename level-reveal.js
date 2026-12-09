@@ -1,6 +1,6 @@
 // Orthographic cutaway of the exported Unity scene. Each brick size comes
 // from its original decorator. Reuse projected sprites while the blocks fall.
-import {courseReplay,replayPainter} from './course-replay.js';
+import {courseReplay,replayPainter,sonarSurface} from './course-replay.js';
 const clamp = n => Math.max(0, Math.min(1, n));
 const ease = n => { n=clamp(n); return n*n*(3-2*n); };
 const mix = (a,b,t) => a+(b-a)*t;
@@ -12,10 +12,18 @@ const right=[.76,0,-.65], down=[.35,-.84,.41], eye=unit(cross(down,right));
 const light=unit([-.38,1,.54]), pivot=[0,1.6,-12];
 export const duration=17.8;
 export const replayStart=10.5/duration;
+const ground=[[-7,0,5],[7,0,5],[7,0,-29],[-7,0,-29]];
+const attempts=[
+  {start:0,run:0,from:.94,rate:.98,look:[-3.1,1.25,-5.7],zoom:2.55,name:'Attempt 01 · Left wall'},
+  {start:1.2,run:1,from:1.40,rate:.44,look:[-.55,1.2,-8.6],zoom:2.8,name:'Attempt 02 · The barrier'},
+  {start:2.55,run:2,from:.76,rate:.96,look:[3.35,1.65,-9],zoom:2.45,name:'Attempt 03 · Wall jump'}
+];
+const lidarAt=4.55;
+const attemptAt=t=>t<attempts[1].start?attempts[0]:t<attempts[2].start?attempts[1]:attempts[2];
 
 export function phaseName(progress) {
   const t=progress*duration;
-  return t<1.2?'Blind run':t<4.2?'Ghost iterations':t<6?'LiDAR returns':t<9?'Voxel assembly':t<10.5?'Laser sweep':'Spectator replay';
+  return t<lidarAt?attemptAt(t).name:t<6?'LiDAR returns':t<9?'Voxel assembly':t<10.5?'Laser sweep':'Spectator replay';
 }
 function primitive(shape) {
   const faces=[];
@@ -49,14 +57,16 @@ function surface(points,center,rgb) {
   return {points,depth:dot(mid,eye),fill:color(rgb,normal),low:Math.min(...points.map(p=>p[1])),high:Math.max(...points.map(p=>p[1]))};
 }
 function prepare(parts) {
-  const surfaces=[],bricks=[],groups=[];
+  const surfaces=[],bricks=[],groups=[],receivers=[sonarSurface(ground)];
   let seed=7621;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(const part of parts){
     const m=part.matrix, center=m.slice(12,15);
     const transform=p=>[0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);
     for(const face of primitive(part.shape)){
-      const f=surface(face.map(transform),center,part.color);
+      const points=face.map(transform);
+      receivers.push(sonarSurface(points));
+      const f=surface(points,center,part.color);
       if(f){f.cutWall=part.name.includes('RightWall/');f.ground=part.name.startsWith('Ground/');surfaces.push(f);}
     }
     if(!part.grid)continue;
@@ -67,7 +77,7 @@ function prepare(parts) {
       bricks.push({p,depth:dot(p,eye),delay:random(),group});
     }
   }
-  return {surfaces,bricks,groups};
+  return {surfaces,bricks,groups,receivers};
 }
 function belowPlane(points,y) {
   const below=[],edge=[];
@@ -85,14 +95,14 @@ function belowPlane(points,y) {
 }
 // Sixteen rays per sample, clipped against the actual training walls,
 // obstacle and floor. These are illustrative sensor samples in the web view.
-function sensorReturns() {
+function sensorReturns(replay) {
   const boxes=[[[-5.5,0,-20],[-4.5,5,0]],[[4.5,0,-20],[5.5,5,0]],[[-1.5,0,-10.5],[1.5,2,-9.5]],[[-50,-.05,-50],[50,0,50]]];
   const scans=[];
   for(let burst=0;burst<6;burst++){
-    const origin=[.32*burst,1.1,-.8-burst*.85], hits=[];
+    const origin=replay.pose(replay.runs[2],2.08+burst*.085),hits=[];
     for(let i=0;i<16;i++){
       const angle=i*2.39996+burst*.8, radius=.48*Math.sqrt((i+.5)/16);
-      const ray=unit([Math.cos(angle)*radius-.11+burst*.065,Math.sin(angle)*radius-.045,-1]);
+      const ray=unit([Math.cos(angle)*radius-.12+burst*.06,Math.sin(angle)*radius-.22,-1]);
       let nearest=15;
       for(const [low,high] of boxes){
         let enter=0,exit=15;
@@ -115,13 +125,13 @@ export async function levelRenderer(canvas,url) {
   const response=await fetch(url);
   if(!response.ok)throw Error('Scene unavailable');
   const {parts}=await response.json();
-  const {surfaces,bricks,groups}=prepare(parts);
+  const {surfaces,bricks,groups,receivers}=prepare(parts);
   const replay=courseReplay(parts);
-  const scans=sensorReturns();
+  const scans=sensorReturns(replay);
   let width=0,height=0,scale=1,ox=0,oy=0,dpr=1,sprites=[],last=0;
   let look=pivot,zoom=1;
   const xy=p=>[ox+dot(sub(p,look),right)*scale*zoom,oy+dot(sub(p,look),down)*scale*zoom];
-  const ghosts=replayPainter(ctx,xy,replay);
+  const ghosts=replayPainter(ctx,xy,replay,receivers);
   function path(context,points) {
     context.beginPath();points.forEach(([x,y],i)=>{if(i)context.lineTo(x,y);else context.moveTo(x,y);});
   }
@@ -148,21 +158,15 @@ export async function levelRenderer(canvas,url) {
     last=progress;
     if(!width||!height)return;
     const time=progress*duration;
-    const wide=ease((time-4.1)/1.8);
-    look=[mix(-1.3,pivot[0],wide),mix(.8,pivot[1],wide),mix(-6.3,pivot[2],wide)];
-    zoom=mix(1.7,1,wide);
+    const shot=attemptAt(time),wide=ease((time-lidarAt)/(6-lidarAt));
+    look=shot.look.map((n,k)=>mix(n,pivot[k],wide));zoom=mix(shot.zoom,1,wide);
     ctx.clearRect(0,0,width,height);
-    if(time<1.2) {
-      const x=width*.51,y=height*.51;
-      ctx.strokeStyle='#687779';ctx.lineWidth=1;
-      path(ctx,[[x-5,y],[x+5,y]]);ctx.stroke();path(ctx,[[x,y-5],[x,y+5]]);ctx.stroke();
-      ghosts(time,{blind:true,show:1});
+    if(time<lidarAt){
+      ghosts(shot.from+(time-shot.start)*shot.rate,{solo:shot.run,dark:time>4.5});
       return;
     }
     if(time<6) {
-      const elapsed=time-1.2;
-      if(time<4.2){ghosts(elapsed,{show:5});return;}
-      const f=clamp((time-4.2)/1.8)*5.99, n=Math.min(5,Math.floor(f));
+      const f=clamp((time-lidarAt)/(6-lidarAt))*5.99,n=Math.min(5,Math.floor(f));
       for(let j=0;j<=n;j++){
         const {origin,hits}=scans[j];
         hits.forEach((p,i)=>{
@@ -171,7 +175,7 @@ export async function levelRenderer(canvas,url) {
           ctx.fillStyle=j===n?'#ceffff':'#55b6c8';ctx.fill();
         });
       }
-      ghosts(elapsed,{show:5,dark:true});
+      ghosts(2.08+f*.085,{solo:2,dark:true});
       return;
     }
     const assembly=ease((time-6)/3), scan=mix(-2,15,clamp((time-9)/1.5));

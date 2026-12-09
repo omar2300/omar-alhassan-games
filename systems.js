@@ -1,144 +1,152 @@
+import {createVoiceSpace,radioCheck,fullDistance,silentDistance} from './voice-space.js';
+
 const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
-function mountVoice(root,standalone) {
-  const map=root.querySelector('[data-voice-map]'),slider=root.querySelector('[data-ears]');
+function mountVoice(root) {
+  const map=root.querySelector('[data-voice-map]'),slider=root.querySelector('[data-speaker-x]');
   const sound=root.querySelector('[data-audio-check]'),status=root.querySelector('[role=status]');
-  const level=root.querySelector('[data-signal]');
-  const stack=root.querySelector('[data-stack]'),sourceLabel=root.querySelector('[data-position-source]');
-  const views=root.querySelector('.voice-views'),scanInput=root.querySelector('[data-scan-at]');
-  const viewButtons=[...views.querySelectorAll('button')];
-  const voiceTools=root.querySelector('.voice-tools'),scanTools=root.querySelector('.scan-tools');
-  let view=null,picked=false,motionEnabled=!reduced.matches,scanFrame=0;
-  let audio,panner,buffer,timer,stopAt,gain,active=false,manualAt=null,lastRun=0,press=null;
-  const span=1000/2.6, yOffset=.03*span;
-  let lastKnown=[0,0],separateAt=-65;
-  function position(value) {
-    const x=clamp(Math.round(value),-165,165);
-    const source=[5*Math.sin(x/46),2*(Math.cos(x/53)-1)];
-    const covered=Math.hypot(x-source[0],yOffset-source[1])<21;
-    // The sample drops its observation under the foreground portrait.
-    // Retain the last good coordinates for the speaker, as the voice client does.
-    if(!covered){lastKnown=source;if(Math.abs(x)>35)separateAt=x;}
-    const dx=x-lastKnown[0],dy=yOffset-lastKnown[1],distance=Math.hypot(dx,dy);
-    const volume=clamp((120-distance)/100),percent=Math.round(volume*100);
-    slider.value=String(x);slider.setAttribute('aria-valuetext',(covered?'Overlapping icons, last known position':(x<0?'West':'East')+' of Samira')+', '+percent+' percent audible');
+  const level=root.querySelector('[data-signal]'),stack=root.querySelector('[data-stack]');
+  const sourceLabel=root.querySelector('[data-position-source]'),intro=root.querySelector('.detector-intro');
+  const plateImage=intro.querySelector('img');
+  const duration=2450,mapSpan=1000/2.6,overlap=16;
+  let audio,space,buffer,gain,timer,stopAt,active=false,press=null;
+  let scanFrame=0,scanElapsed=0,scanStart=0,finished=false,scanVisible=false,scanReady=false;
+  let point=[-65,-13],lastKnown=[...point],separateAt=[...point],held=false;
+  let lastRun=0,manualAt=null;
+
+  function place(right,depth){
+    const x=clamp(Math.round(right),-165,165),z=clamp(Math.round(depth),-165,165);
+    const covered=Math.hypot(x,z)<overlap;
+    if(!covered){
+      lastKnown=[x,z];
+      if(Math.hypot(x,z)>35)separateAt=[x,z];
+    }else if(!held){
+      // A drag or the stack shortcut can cross the whole portrait between
+      // pointer events. Sample the last visible point on that approach.
+      const dx=point[0]-x,dz=point[1]-z,a=dx*dx+dz*dz,b=x*dx+z*dz;
+      const t=a?(-b+Math.sqrt(Math.max(0,b*b-a*(x*x+z*z-overlap*overlap))))/a:0;
+      lastKnown=[x+t*dx,z+t*dz];
+    }
+    point=[x,z];held=covered;
+    const [sx,sz]=lastKnown,distance=Math.hypot(sx,sz);
+    const volume=clamp((silentDistance-distance)/(silentDistance-fullDistance)),percent=Math.round(volume*100);
+    const side=Math.abs(sx)<4?(sz>3?'Behind':sz< -3?'Ahead':'Center'):(sx<0?'Left':'Right');
+    slider.value=String(x);
+    slider.setAttribute('aria-valuetext',(covered?'Last known position, ':'')+side+' of Anivia, '+percent+' percent audible');
     root.toggleAttribute('data-held',covered);stack.setAttribute('aria-pressed',String(covered));
-    stack.textContent=covered?'Separate':'Stack icons';sourceLabel.textContent=covered?'Samira · last known':'Samira’s voice';
-    root.style.setProperty('--source-x',(50+lastKnown[0]/span*100)+'%');
-    root.style.setProperty('--source-y',(45+lastKnown[1]/span*100)+'%');
-    root.style.setProperty('--ears-x',(50+x/span*100)+'%');
-    root.style.setProperty('--wire-length',(distance/span*100)+'%');
-    root.style.setProperty('--wire-angle',(Math.atan2(dy,dx)*180/Math.PI)+'deg');
+    stack.textContent=covered?'Separate':'Stack icons';
+    sourceLabel.textContent=covered?'Samira · Last known':'Samira · '+side;
+    root.style.setProperty('--source-x',(50+x/mapSpan*100)+'%');
+    root.style.setProperty('--source-y',(50+z/mapSpan*100)+'%');
+    root.toggleAttribute('data-far-left',x< -125);root.toggleAttribute('data-far-right',x>125);
+    root.toggleAttribute('data-far-north',z< -120);
+    root.style.setProperty('--wire-length',(distance/mapSpan*100)+'%');
+    root.style.setProperty('--wire-angle',(Math.atan2(sz,sx)*180/Math.PI)+'deg');
     root.style.setProperty('--gain',volume.toFixed(3));level.textContent=percent+'%';
     root.toggleAttribute('data-out-of-range',percent===0);
-    if(panner){
-      // Same relative positions as moving the listener in the original client.
-      panner.positionX.value=-dx;panner.positionY.value=-dy;panner.positionZ.value=0;
-    }
+    space?.move(sx,sz);
   }
-  const manual=value=>{manualAt=lastRun;position(value);};
-  function setScan(value) {
-    const scan=clamp(value);
-    root.style.setProperty('--scan',scan.toFixed(3));scanInput.value=String(Math.round(scan*100));
+
+  function finishIntro(){
+    if(finished)return;
+    cancelAnimationFrame(scanFrame);scanFrame=0;finished=true;intro.hidden=true;
+    root.removeAttribute('data-scanning');root.style.removeProperty('--map-in');
   }
-  function changeView(next,animate=false) {
-    if(next===view)return;
-    view=next;
-    const scanning=view==='scan';
-    root.toggleAttribute('data-scanning',scanning);
-    voiceTools.hidden=scanning;scanTools.hidden=!scanning;
-    root.querySelector('.voice-signal').hidden=scanning;root.querySelector('.scan-signal').hidden=!scanning;
-    for(const button of viewButtons)button.setAttribute('aria-pressed',String(button.dataset.view===view));
+  function advanceScan(now){
+    const progress=clamp((scanElapsed+now-scanStart)/duration);
+    root.style.setProperty('--scan',progress.toFixed(4));
+    root.style.setProperty('--map-in',clamp((progress-.74)/.26).toFixed(4));
+    if(progress>=1){finishIntro();return;}
+    scanFrame=requestAnimationFrame(advanceScan);
+  }
+  function pauseScan(){
+    if(!scanFrame)return;
+    scanElapsed+=performance.now()-scanStart;
     cancelAnimationFrame(scanFrame);scanFrame=0;
-    if(!scanning)return;
-    if(active)stopSound();
-    setScan(motionEnabled?0:1);
-    if(!animate||!motionEnabled)return;
-    const start=performance.now();
-    function sweep(now){
-      const progress=clamp((now-start)/3200);
-      setScan(progress);
-      if(progress<1&&!document.hidden)scanFrame=requestAnimationFrame(sweep);
-    }
-    scanFrame=requestAnimationFrame(sweep);
   }
-  for(const button of viewButtons)button.addEventListener('click',()=>{picked=true;changeView(button.dataset.view,true);});
-  scanInput.addEventListener('input',()=>{picked=true;cancelAnimationFrame(scanFrame);setScan(Number(scanInput.value)/100);});
-  slider.addEventListener('input',()=>manual(Number(slider.value)));
+  function startScan(){
+    if(finished||!scanReady||!scanVisible||scanFrame)return;
+    scanStart=performance.now();advanceScan(scanStart);
+  }
+  function manual(x,z){finishIntro();manualAt=lastRun;place(x,z);}
+  root.addEventListener('focusin',finishIntro);
+  slider.addEventListener('input',()=>manual(Number(slider.value),point[1]));
   stack.addEventListener('click',()=>{
-    const separate=stack.getAttribute('aria-pressed')==='true';
-    manual(separate?separateAt:0);
+    const separate=held;
+    manual(...(separate?separateAt:[0,0]));
     status.textContent=separate?'Separate detections resumed.':'Portraits overlap. Samira stays audible at her last known position.';
   });
-  function fromPointer(event) {
-    const b=map.getBoundingClientRect();manual(((event.clientX-b.left)/b.width-.5)*span);
+  const arrows={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]};
+  map.addEventListener('keydown',event=>{
+    const step=arrows[event.key];if(!step)return;
+    event.preventDefault();manual(point[0]+step[0],point[1]+step[1]);
+    status.textContent=slider.getAttribute('aria-valuetext');
+  });
+  function fromPointer(event){
+    const b=map.getBoundingClientRect();
+    manual(((event.clientX-b.left)/b.width-.5)*mapSpan,((event.clientY-b.top)/b.height-.5)*mapSpan);
   }
   map.addEventListener('pointerdown',event=>{
-    if(event.button!==0||view==='scan')return;
-    press={id:event.pointerId,x:event.clientX,y:event.clientY};
-    if(event.pointerType!=='touch'){map.setPointerCapture(event.pointerId);fromPointer(event);}
+    if(event.button!==0)return;
+    const dragging=event.pointerType!=='touch'||!!event.target.closest('.talker');
+    press={id:event.pointerId,x:event.clientX,y:event.clientY,dragging};
+    if(dragging){map.setPointerCapture(event.pointerId);fromPointer(event);}
   });
-  map.addEventListener('pointermove',event=>{
-    if(press?.id===event.pointerId && event.pointerType!=='touch')fromPointer(event);
-  });
+  map.addEventListener('pointermove',event=>{if(press?.id===event.pointerId&&press.dragging)fromPointer(event);});
   map.addEventListener('pointerup',event=>{
-    if(press?.id===event.pointerId && event.pointerType==='touch' && Math.hypot(event.clientX-press.x,event.clientY-press.y)<10)fromPointer(event);
+    if(press?.id===event.pointerId&&!press.dragging&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<10)fromPointer(event);
     press=null;
   });
   map.addEventListener('pointercancel',()=>{press=null;});
-  function stopSound() {
+  function stopSound(){
     clearInterval(timer);clearTimeout(stopAt);active=false;
-    if(audio && gain)gain.gain.setTargetAtTime(0,audio.currentTime,.015);
+    if(gain)gain.gain.setTargetAtTime(0,audio.currentTime,.015);
     sound.setAttribute('aria-pressed','false');sound.textContent='Test sound';
   }
-  function pulse() {
-    const source=audio.createBufferSource();source.buffer=buffer;source.connect(panner);
-    source.onended=()=>source.disconnect();source.start();
+  function pulse(){
+    const sample=audio.createBufferSource();sample.buffer=buffer;sample.connect(space.input);
+    sample.onended=()=>sample.disconnect();sample.start();
   }
   sound.addEventListener('click',async()=>{
     if(active){stopSound();return;}
-    try {
+    try{
       if(!audio){
         const Audio=window.AudioContext||window.webkitAudioContext;
-        audio=new Audio();panner=audio.createPanner();panner.panningModel='HRTF';
-        panner.distanceModel='linear';panner.refDistance=20;panner.maxDistance=120;panner.rolloffFactor=1;
-        gain=audio.createGain();panner.connect(gain);gain.connect(audio.destination);
-        const samples=Math.ceil(audio.sampleRate*.29);buffer=audio.createBuffer(1,samples,audio.sampleRate);
-        const channel=buffer.getChannelData(0);
-        // A short two-click radio check, generated locally and never recorded.
-        let seed=3391,low=0;
-        for(let i=0;i<samples;i++){
-          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-          low=.76*low+.24*(seed/2147483648-1);
-          const t=i/audio.sampleRate,attack=t<.115?t:t-.115;
-          channel[i]=low*Math.min(1,attack/.003)*Math.exp(-attack*34)*.78;
-        }
+        audio=new Audio();space=createVoiceSpace(audio);buffer=radioCheck(audio);
+        gain=audio.createGain();space.input.connect(gain);gain.connect(audio.destination);
       }
       active=true;await audio.resume();
       if(!active||document.hidden){stopSound();return;}
-      manualAt=lastRun;position(Number(slider.value));
+      manual(...point);
       gain.gain.cancelScheduledValues(audio.currentTime);gain.gain.setTargetAtTime(.8,audio.currentTime,.01);
       sound.setAttribute('aria-pressed','true');sound.textContent='Stop sound';
-      status.textContent='Sound check playing from Samira. Move Anivia to change the distance.';
-      pulse();timer=setInterval(pulse,920);stopAt=setTimeout(stopSound,9200);
+      status.textContent='Listening from Anivia. Move Samira around the map to hear her position.';
+      pulse();timer=setInterval(pulse,880);stopAt=setTimeout(stopSound,9600);
     }catch{stopSound();status.textContent='Audio is unavailable in this browser. The meter shows the same falloff.';}
   });
-  views.hidden=false;changeView(standalone?'voice':'scan');position(-65);
+  root.querySelector('figcaption').hidden=false;
+  root.dataset.scanning='';intro.hidden=false;place(...point);
+  plateImage.loading='eager';
+  if(plateImage.complete){scanReady=plateImage.naturalWidth>0;if(!scanReady)finishIntro();}
+  else{
+    plateImage.addEventListener('load',()=>{scanReady=true;startScan();},{once:true});
+    plateImage.addEventListener('error',finishIntro,{once:true});
+  }
   return {
-    update(progress,motion,visible){
-      motionEnabled=motion;
-      if(!visible){if(active)stopSound();cancelAnimationFrame(scanFrame);manualAt=null;return;}
+    update(progress,motion,visible,introInView=true){
+      scanVisible=visible&&introInView;
+      if(!visible){if(active)stopSound();pauseScan();manualAt=null;return;}
       lastRun=progress;
-      if(!motion)cancelAnimationFrame(scanFrame);
-      if(!standalone&&!picked){
-        changeView(motion&&progress<.29?'scan':'voice');
-        if(view==='scan')setScan(progress/.28);
+      if(!motion)finishIntro();
+      if(!finished){
+        if(scanVisible)startScan();else pauseScan();
+        return;
       }
-      if(view==='scan')return;
-      if(!motion||progress<0)return;
-      if(manualAt!==null && (active||Math.abs(progress-manualAt)<.13))return;
-      manualAt=null;position(-65+Math.sin(clamp(progress/.75)*Math.PI*.56)*215);
+      if(!motion||progress<0||active)return;
+      if(manualAt!==null&&Math.abs(progress-manualAt)<.13)return;
+      manualAt=null;
+      place(-65+Math.sin(clamp(progress/.76)*Math.PI*.56)*215,-13);
     }
   };
 }
@@ -156,7 +164,7 @@ function mountLevel(root,standalone) {
     if(!draw)return;
     const name=phaseName(progress);
     caption.textContent=name;slider.value=String(Math.round(progress*1000));slider.setAttribute('aria-valuetext',name);
-    const ink=clamp((progress*seconds-3.85)/.58);
+    const ink=clamp((progress*seconds-4.28)/.56);
     (chapter||root).style.setProperty('--night',Math.round(ink*100)+'%');
     (chapter||root).toggleAttribute('data-dark-field',ink>.5);
     root.toggleAttribute('data-night',ink>.5);
@@ -223,13 +231,15 @@ function mountLevel(root,standalone) {
 }
 
 export function mountLab(root,standalone=false) {
-  return root.hasAttribute('data-voice-lab')?mountVoice(root,standalone):mountLevel(root,standalone);
+  return root.hasAttribute('data-voice-lab')?mountVoice(root):mountLevel(root,standalone);
 }
 for(const root of document.querySelectorAll('.detail .field-lab')){
   const lab=mountLab(root,true);
-  let visible=false;
-  const refresh=()=>lab.update(-1,!reduced.matches,visible&&!document.hidden);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();},{threshold:.1}).observe(root);
+  let visible=false,introInView=false;
+  const refresh=()=>lab.update(-1,!reduced.matches,visible&&!document.hidden,introInView);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;introInView=entry.intersectionRatio>=.48;refresh();
+  },{threshold:[0,.48]}).observe(root);
   reduced.addEventListener('change',refresh);document.addEventListener('visibilitychange',refresh);
   window.addEventListener('pagehide',()=>lab.update(-1,false,false));
 }

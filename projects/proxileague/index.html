@@ -9,27 +9,25 @@
 <nav aria-label="Main"><a href="../../#projects" aria-current="page">Projects</a><a href="../../#play">Play</a><a href="../../about/">About</a></nav>
 <a class="git-link" href="https://github.com/omar2300">GitHub</a></div></header>
 <main id="main"><article class="detail" style="--project:#73e6b2"><div class="wrap"><a class="back" href="../../#scene-proxileague">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> Experiments <span>/</span> Spatial voice · Computer vision</p><h1 style="view-transition-name:title-proxileague">ProxiLeague</h1><p>Proximity chat for League of Legends, built around the minimap each player can already see.</p></div></header><div class="detail-art voice-detail"><figure class="voice-lab field-lab" data-voice-lab aria-label="ProxiLeague spatial voice demonstration">
-    <div class="voice-face">
-      <div class="voice-views" hidden role="group" aria-label="ProxiLeague views">
-        <button type="button" data-view="scan" aria-pressed="false"><img src="../../media/proxileague-detections.webp" width="32" height="22" alt="">Detector scan</button>
-        <button type="button" data-view="voice" aria-pressed="true"><i aria-hidden="true"></i>Voice map</button>
+    <div class="voice-stage">
+      <div class="voice-face">
+        <div class="voice-map" data-voice-map style="--rift:url('../../media/proxi-rift.webp')" role="group" aria-label="Move Samira with the arrow keys. You listen from Anivia." tabindex="0">
+          <div class="voice-radius"></div><div class="voice-near"></div><div class="voice-line"></div>
+          <div class="voice-person talker" aria-hidden="true"><img src="../../media/proxi-samira.webp" width="56" height="56" alt="" draggable="false"><b>Samira · Voice</b></div>
+          <div class="voice-person listener" aria-hidden="true"><img src="../../media/proxi-anivia.webp" width="56" height="56" alt="" draggable="false"><b>Anivia · You</b></div>
+        </div>
+        <div class="voice-signal"><span data-position-source>Samira · Left</span><i aria-hidden="true"><em></em></i><strong data-signal>54%</strong></div>
       </div>
-      <div class="voice-map" data-voice-map style="--rift:url('../../media/proxi-rift.webp')" aria-hidden="true">
-        <div class="voice-radius"></div><div class="voice-near"></div><div class="voice-line"></div>
-        <div class="voice-person talker"><img src="../../media/proxi-samira.webp" width="56" height="56" alt=""><b>Samira</b></div>
-        <div class="voice-person listener"><img src="../../media/proxi-anivia.webp" width="56" height="56" alt=""><b>Anivia</b></div>
-        <div class="tracker-scope"><img class="tracker-image" loading="lazy" decoding="async" src="../../media/proxileague-detections.webp" alt=""><div class="scan-sweep"></div></div>
+      <div class="detector-intro" aria-hidden="true" hidden>
+        <div class="detector-plate"><div class="detector-glass"><img class="tracker-image" loading="lazy" decoding="async" src="../../media/proxileague-detections.webp" alt=""><div class="scan-sweep"></div></div></div>
       </div>
-      <div class="voice-signal"><span data-position-source>Samira’s voice</span><i aria-hidden="true"><em></em></i><strong data-signal>54%</strong></div>
-      <div class="scan-signal" hidden><span>YOLO validation</span><strong>4 minimaps</strong></div>
     </div>
-    <div class="scan-tools" hidden><label><span>Scan position</span><input type="range" min="0" max="100" step="1" value="0" aria-label="Scan the four validation maps" data-scan-at></label></div>
     <figcaption class="voice-tools" hidden>
-      <label><span>Move Anivia</span><input type="range" min="-165" max="165" value="-65" step="1" data-ears aria-label="Move Anivia relative to Samira"></label>
+      <label><span>Move Samira</span><input type="range" min="-165" max="165" value="-65" step="1" data-speaker-x aria-label="Move Samira left or right of Anivia"></label>
       <div class="voice-buttons"><button class="field-button" type="button" data-stack aria-pressed="false">Stack icons</button><button class="field-button" type="button" data-audio-check aria-pressed="false">Test sound</button></div>
       <span class="sr-only" role="status"></span>
     </figcaption>
-  </figure></div><p class="field-caption">Switch between the original four-map detector scan and the voice map. Test Samira’s sound, then stack the portraits. Her voice holds its last known position using the original client’s distance and panning settings.</p>
+  </figure></div><p class="field-caption">You listen from Anivia, facing the top of the map. Turn on Test sound and move Samira around her. Stack the portraits to hear how her last known position keeps her in the conversation.</p>
   <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>Vision, networking and spatial audio</dd><dt>Built with</dt><dd>Python / YOLO / WebRTC / Web Audio</dd><dt>Project</dt><dd>Multiplayer voice prototype</dd></dl><a class="text-link" href="https://github.com/omar2300/prxoileague">Explore the source</a></aside><div class="story"><p class="story-intro">I wanted a conversation in lane to fade as someone walked toward the river. Each player runs a Python client. It reads the game resolution and minimap scale, crops that corner of the screen and asks League’s local Live Client Data API which champion and form to look for.</p><section class="story-section"><h2>Who is on top in a teamfight?</h2><p>I built 8,000 synthetic training maps and held out another 2,000 for validation. My generator draws allies first, enemies next and the local player last. Some samples pack the portraits into a single fight. The detector has to recognize a champion even when another icon covers most of it.</p></section><section class="exhibit detector-study" id="detections" data-detector><h2>What YOLO actually saw</h2>
     <p>These are two held-out images from my dataset. The boxes come from running my trained model on each image.</p>
     <div class="detector-controls" hidden role="group" aria-label="Inspect the detections">

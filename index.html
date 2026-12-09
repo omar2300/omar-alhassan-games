@@ -99,23 +99,21 @@
   </article><article id="scene-proxileague" class="chapter chapter-tracking" data-chapter data-title="ProxiLeague" aria-labelledby="title-proxileague">
     <div class="chapter-frame">
       <div class="chapter-stage"><figure class="voice-lab field-lab" data-voice-lab aria-label="ProxiLeague spatial voice demonstration">
-    <div class="voice-face">
-      <div class="voice-views" hidden role="group" aria-label="ProxiLeague views">
-        <button type="button" data-view="scan" aria-pressed="false"><img src="media/proxileague-detections.webp" width="32" height="22" alt="">Detector scan</button>
-        <button type="button" data-view="voice" aria-pressed="true"><i aria-hidden="true"></i>Voice map</button>
+    <div class="voice-stage">
+      <div class="voice-face">
+        <div class="voice-map" data-voice-map style="--rift:url('media/proxi-rift.webp')" role="group" aria-label="Move Samira with the arrow keys. You listen from Anivia." tabindex="0">
+          <div class="voice-radius"></div><div class="voice-near"></div><div class="voice-line"></div>
+          <div class="voice-person talker" aria-hidden="true"><img src="media/proxi-samira.webp" width="56" height="56" alt="" draggable="false"><b>Samira · Voice</b></div>
+          <div class="voice-person listener" aria-hidden="true"><img src="media/proxi-anivia.webp" width="56" height="56" alt="" draggable="false"><b>Anivia · You</b></div>
+        </div>
+        <div class="voice-signal"><span data-position-source>Samira · Left</span><i aria-hidden="true"><em></em></i><strong data-signal>54%</strong></div>
       </div>
-      <div class="voice-map" data-voice-map style="--rift:url('media/proxi-rift.webp')" aria-hidden="true">
-        <div class="voice-radius"></div><div class="voice-near"></div><div class="voice-line"></div>
-        <div class="voice-person talker"><img src="media/proxi-samira.webp" width="56" height="56" alt=""><b>Samira</b></div>
-        <div class="voice-person listener"><img src="media/proxi-anivia.webp" width="56" height="56" alt=""><b>Anivia</b></div>
-        <div class="tracker-scope"><img class="tracker-image" loading="lazy" decoding="async" src="media/proxileague-detections.webp" alt=""><div class="scan-sweep"></div></div>
+      <div class="detector-intro" aria-hidden="true" hidden>
+        <div class="detector-plate"><div class="detector-glass"><img class="tracker-image" loading="lazy" decoding="async" src="media/proxileague-detections.webp" alt=""><div class="scan-sweep"></div></div></div>
       </div>
-      <div class="voice-signal"><span data-position-source>Samira’s voice</span><i aria-hidden="true"><em></em></i><strong data-signal>54%</strong></div>
-      <div class="scan-signal" hidden><span>YOLO validation</span><strong>4 minimaps</strong></div>
     </div>
-    <div class="scan-tools" hidden><label><span>Scan position</span><input type="range" min="0" max="100" step="1" value="0" aria-label="Scan the four validation maps" data-scan-at></label></div>
     <figcaption class="voice-tools" hidden>
-      <label><span>Move Anivia</span><input type="range" min="-165" max="165" value="-65" step="1" data-ears aria-label="Move Anivia relative to Samira"></label>
+      <label><span>Move Samira</span><input type="range" min="-165" max="165" value="-65" step="1" data-speaker-x aria-label="Move Samira left or right of Anivia"></label>
       <div class="voice-buttons"><button class="field-button" type="button" data-stack aria-pressed="false">Stack icons</button><button class="field-button" type="button" data-audio-check aria-pressed="false">Test sound</button></div>
       <span class="sr-only" role="status"></span>
     </figcaption>
@@ -123,7 +121,7 @@
       <div class="chapter-layout">
         <div class="chapter-heading"><p class="frame-id"><span>07 / 08</span>Spatial voice · Computer vision</p>
         <h2 id="title-proxileague" style="view-transition-name:title-proxileague" aria-label="ProxiLeague"><span>ProxiLeague</span></h2></div>
-        <div class="chapter-note"><p>I built proximity chat for League of Legends. Scan the minimaps my detector sees, then move Anivia around Samira to hear their distance.</p><div class="scene-links"><a class="scene-action" href="projects/proxileague/">Inside the voice system<i aria-hidden="true">↗</i></a></div></div>
+        <div class="chapter-note"><p>I built proximity chat for League of Legends. You listen from Anivia. Drag Samira around the map and hear her voice move with her.</p><div class="scene-links"><a class="scene-action" href="projects/proxileague/">Inside the voice system<i aria-hidden="true">↗</i></a></div></div>
       </div>
     </div>
   </article><article id="scene-movement-simulation" class="chapter chapter-ghost" data-chapter data-title="Movement Simulation" aria-labelledby="title-movement-simulation">

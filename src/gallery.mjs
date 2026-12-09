@@ -27,7 +27,7 @@ const chapters = {
     link: 'About the runner'
   },
   proxileague: {
-    title: ['ProxiLeague'], kind: 'tracking', note: 'I built proximity chat for League of Legends. Scan the minimaps my detector sees, then move Anivia around Samira to hear their distance.',
+    title: ['ProxiLeague'], kind: 'tracking', note: 'I built proximity chat for League of Legends. You listen from Anivia. Drag Samira around the map and hear her voice move with her.',
     link: 'Inside the voice system'
   },
   'movement-simulation': {

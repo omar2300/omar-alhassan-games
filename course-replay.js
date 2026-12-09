@@ -3,7 +3,7 @@
 const controls=[
   [[1.06,-1,-.60],[.81,-.62,-1],[.55,-1,0]],
   [[1.70,0,-1],[.48,.30,-1],[.45,0,-1]],
-  [[1.10,.8,-1],[1.35,.25,-1],[.65,1,0]],
+  [[1.10,.8,-1],[1.35,.25,-1,true],[.65,1,0]],
   [[1.12,-.6,-1],[1.56,.13,-1,true],[.50,-.8,-1],[.38,-1,0]],
   [[1.17,.50,-1],[1.65,0,-1],[.82,.16,-1,true],[.39,0,-1]],
   [[.88,1,-.6],[.78,.38,-1],[.32,0,0],[.45,0,-1],[.52,-.3,-1,true],[.50,-.45,-1],[.26,0,0],[.66,-.83,-1],[.82,-.15,-1]]
@@ -88,7 +88,51 @@ export function courseReplay(parts) {
   return {runs,finish,pose};
 }
 
-export function replayPainter(ctx,project,replay) {
+export function sonarSurface(points) {
+  const low=[0,1,2].map(k=>Math.min(...points.map(p=>p[k])));
+  const high=[0,1,2].map(k=>Math.max(...points.map(p=>p[k])));
+  return {points,low,high};
+}
+
+function clipSurface(points,axis,plane,keepAbove) {
+  const clipped=[];
+  let prev=points.at(-1),inside=keepAbove?prev[axis]>=plane:prev[axis]<=plane;
+  for(const p of points){
+    const next=keepAbove?p[axis]>=plane:p[axis]<=plane;
+    if(next!==inside){
+      const t=(plane-prev[axis])/(p[axis]-prev[axis]);
+      clipped.push(prev.map((n,k)=>n+(p[k]-n)*t));
+    }
+    if(next)clipped.push(p);
+    prev=p;inside=next;
+  }
+  return clipped;
+}
+
+// The Unity shader measures max(|dx|, |dy|, |dz|) at each surface pixel.
+// Intersect that same expanding cube with each mesh polygon and draw the
+// intersection edges. A single wave can span the floor, wall and its top.
+export function waveSections(receivers,origin,radius) {
+  const low=origin.map(n=>n-radius),high=origin.map(n=>n+radius),segments=[];
+  for(const face of receivers){
+    if(low.some((n,k)=>face.high[k]<n||face.low[k]>high[k]))continue;
+    if(low.every((n,k)=>face.low[k]>n&&face.high[k]<high[k]))continue;
+    let points=face.points;
+    for(let k=0;k<3&&points.length>=2;k++){
+      if(face.low[k]<low[k])points=clipSurface(points,k,low[k],true);
+      if(points.length>=2&&face.high[k]>high[k])points=clipSurface(points,k,high[k],false);
+    }
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length];
+      if(a.every((n,k)=>Math.abs(n-b[k])<.00001))continue;
+      const onWave=a.some((n,k)=>Math.abs(n-b[k])<.00001&&Math.abs(Math.abs(n-origin[k])-radius)<.00001);
+      if(onWave)segments.push([a,b]);
+    }
+  }
+  return segments;
+}
+
+export function replayPainter(ctx,project,replay,receivers) {
   function path(points){
     ctx.beginPath();
     points.forEach((point,i)=>{const [x,y]=project(point);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
@@ -101,14 +145,20 @@ export function replayPainter(ctx,project,replay) {
     for(const strip of run.ribbons){
       const {face:f,points}=strip,visible=points.filter(p=>p.t<=time&&time-p.t<12);
       if(visible.length<2)continue;
-      const top=visible.map(({p})=>face(f,p[f.tangent],p[1]+.6));
-      const bottom=visible.map(({p})=>face(f,p[f.tangent],p[1]-.6));
+      const top=[],bottom=[];
+      visible.forEach(({p},i)=>{
+        const prev=visible[Math.max(0,i-1)].p,next=visible[Math.min(visible.length-1,i+1)].p;
+        const along=next[f.tangent]-prev[f.tangent],rise=next[1]-prev[1];
+        const length=Math.hypot(along,rise)||1;
+        const du=-rise/length*.6,dy=along/length*.6;
+        top.push(face(f,p[f.tangent]+du,p[1]+dy));bottom.push(face(f,p[f.tangent]-du,p[1]-dy));
+      });
       ctx.save();path([...top,...bottom.slice().reverse()]);ctx.closePath();
       ctx.fillStyle=accent+'45';ctx.fill();ctx.clip();
       // Draw the same grid in surface coordinates, so it remains on the
       // wall even after the runner has moved on or the view has pulled back.
-      const from=Math.min(...visible.map(v=>v.p[f.tangent])),to=Math.max(...visible.map(v=>v.p[f.tangent]));
-      const low=Math.max(0,Math.min(...visible.map(v=>v.p[1]))-.6),high=Math.max(...visible.map(v=>v.p[1]))+.6;
+      const outline=[...top,...bottom],from=Math.min(...outline.map(p=>p[f.tangent])),to=Math.max(...outline.map(p=>p[f.tangent]));
+      const low=Math.max(0,Math.min(...outline.map(p=>p[1]))),high=Math.max(...outline.map(p=>p[1]));
       ctx.strokeStyle=accent;ctx.lineWidth=.85;
       for(let u=Math.floor(from*4)/4;u<=to;u+=.25){path([face(f,u,low),face(f,u,high)]);ctx.stroke();}
       for(let y=Math.ceil(low*4)/4;y<=high;y+=.25){path([face(f,from,y),face(f,to,y)]);ctx.stroke();}
@@ -117,17 +167,17 @@ export function replayPainter(ctx,project,replay) {
     }
   }
   function sonar(pulse,age,accent) {
-    const f=pulse.face,p=pulse.p,r=age*10;
+    const r=age*10;
     if(age<0||age>=.8||r<.04)return;
-    const flat=(u,v)=>f?face(f,p[f.tangent]+u,p[1]+v):[p[0]+u,.03,p[2]+v];
+    const edges=waveSections(receivers,pulse.p,r);
+    if(!edges.length)return;
     ctx.save();ctx.globalAlpha*=Math.sin(Math.min(1,age/.065)*Math.PI*.5)*(1-age/.8);
-    if(f){
-      path([face(f,f.min,0),face(f,f.max,0),face(f,f.max,f.height),face(f,f.min,f.height)]);
-      ctx.closePath();ctx.clip();
+    ctx.beginPath();
+    for(const [a,b] of edges){
+      const start=project(a),end=project(b);
+      ctx.moveTo(start[0],start[1]);ctx.lineTo(end[0],end[1]);
     }
-    // The Unity pulse shader uses max(|dx|,|dy|,|dz|), producing square rings.
-    const ring=[[-r,-r],[r,-r],[r,r],[-r,r]].map(([u,v])=>flat(u,v));
-    path(ring);ctx.closePath();ctx.strokeStyle=accent+'58';ctx.lineWidth=4.5;ctx.stroke();
+    ctx.lineJoin='round';ctx.strokeStyle=accent+'50';ctx.lineWidth=4.2;ctx.stroke();
     ctx.strokeStyle=accent;ctx.lineWidth=1.6;ctx.stroke();ctx.restore();
   }
   const cubeFaces=[[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[1,1,0],[1,1,1],[1,0,1],[1,0,0]],[[0,1,1],[0,0,1],[1,0,1],[1,1,1]]];
@@ -141,22 +191,21 @@ export function replayPainter(ctx,project,replay) {
     ctx.restore();
   }
   const ghost=['#c9e6e2','#476e72','#79a6a7'],hero=['#ffad85','#b12f37','#fa554c'];
-  return function paint(time,{spectator=false,blind=false,dark=false,show=6}={}) {
-    const batch=replay.runs.slice(0,show);
-    const poses=batch.map((run,i)=>({run,i,p:replay.pose(run,time)}));
+  return function paint(time,{spectator=false,dark=false,solo=0}={}) {
+    const batch=spectator?replay.runs:[replay.runs[solo]];
+    const poses=batch.map((run,i)=>({run,i:spectator?i:solo,p:replay.pose(run,time)}));
     let stopped=0,finished=0;
     for(const {run,i} of poses){
       const accent=run.won?'#fb6553':dark?'#94e4e6':['#296a77','#466995','#356d69'][i%3];
       ribbons(run,time,accent);
       for(const pulse of run.pulses)sonar(pulse,time-pulse.t,accent);
     }
-    if(blind)return;
     poses.sort((a,b)=>(a.p[0]+a.p[2])-(b.p[0]+b.p[2]));
     for(const {run,p} of poses){
       const ended=time>=run.stopTime-.001,isHero=spectator&&run.won;
       if(ended){if(run.won)finished++;else stopped++;}
       const tints=isHero?hero:ghost,edge=isHero?'#721f32':dark?'#26454d':'#31575a';
-      if(!ended&&time>.12)cube(replay.pose(run,time-.13),tints,edge,.24,.8);
+      if(spectator&&!ended&&time>.13)cube(replay.pose(run,time-.13),tints,edge,.24,.8);
       cube(p,tints,edge,isHero?1:ended?.82:.87);
       if(!spectator||!ended)continue;
       const [x,y]=project([p[0],p[1]+.93,p[2]]);
