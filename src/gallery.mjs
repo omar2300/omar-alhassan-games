@@ -1,4 +1,5 @@
 import { scarabPortrait, logoMark, logoButton, gameplayFilm, coopArena } from './exhibits.mjs';
+import {voiceLab,levelLab} from './systems.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
@@ -26,12 +27,12 @@ const chapters = {
     link: 'About the runner'
   },
   proxileague: {
-    title: ['ProxiLeague'], kind: 'tracking', note: 'Can a minimap tell you who’s close enough to hear? A vision model turns tiny champion portraits into player positions.',
-    link: 'See the detections'
+    title: ['ProxiLeague'], kind: 'tracking', note: 'I built proximity chat for League of Legends. Scan the minimaps my detector sees, then move Anivia around Samira to hear their distance.',
+    link: 'Inside the voice system'
   },
   'movement-simulation': {
-    title: ['Movement', 'Simulation'], kind: 'ghost', note: 'Agents search for a way through a Unity course. I record earlier runs as ghosts so I can compare what each generation learns.',
-    link: 'Explore the simulation'
+    title: ['Movement', 'Simulation'], kind: 'ghost', note: 'I gave Unity’s AI assistant a game to build. You wake up in white space. The ghosts of your earlier attempts show where the walls are. Reach the goal and the whole course comes into view.',
+    link: 'Inside the experiment'
   }
 };
 
@@ -60,9 +61,9 @@ function stageMedia(p, poster, files) {
     case 'tikitakalol':
       return art('tikitakalol.jpg','scene-film splash') + gameBoard();
     case 'proxileague':
-      return '<div class="tracker-scope">'+art('proxileague-detections.webp','tracker-image')+'<div class="scan-sweep"></div></div>';
+      return voiceLab();
     case 'movement-simulation':
-      return '<div class="ghost-floor"></div><div class="ghost-model">'+art('simulation.webp','ghost-echo echo-far')+art('simulation.webp','ghost-echo echo-near')+art('simulation.webp','ghost-actual')+'</div>';
+      return levelLab();
     case 'vampire-survive-together':
       return coopArena(poster,film(p,poster,files));
     default:
@@ -76,10 +77,11 @@ function scene(p, index, total, escape, getPoster, files) {
   const action=p.action ? `<a class="scene-action" href="${escape(p.action[1])}">${escape(p.action[0])}<i aria-hidden="true">↗</i></a>` : '';
   const focus=p.slug==='movement-shooter' ? '<a class="minor-link" data-flight-open href="projects/movement-shooter/#boss">Try the twin grapple<i aria-hidden="true">↗</i></a>' : '';
   const coop=p.slug==='vampire-survive-together';
+  const lab=item.kind==='tracking'||item.kind==='ghost';
   const controls=coop ? '<div class="coop-controls" hidden role="group" aria-label="Explore the co-op prototype"><button type="button" data-coop-pulse>Fire tether</button><button type="button" data-coop-cameras aria-pressed="false">Both cameras</button><span class="sr-only" role="status"></span></div>' : '';
   return `<article id="scene-${p.slug}" class="chapter chapter-${item.kind}" data-chapter data-title="${escape(p.title)}" aria-labelledby="title-${p.slug}">
     <div class="chapter-frame">
-      <div class="chapter-stage" aria-hidden="true">${stageMedia(p,getPoster(p,''),files)}</div><div class="chapter-scrim"></div>
+      <div class="chapter-stage"${lab?'':' aria-hidden="true"'}>${stageMedia(p,getPoster(p,''),files)}</div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
         <div class="chapter-heading"><p class="frame-id"><span>${number} / ${String(total).padStart(2,'0')}</span>${escape(p.format)}</p>
         <h2 id="title-${p.slug}" style="view-transition-name:title-${p.slug}" aria-label="${escape(p.title)}">${item.title.map(line=>'<span>'+escape(line)+'</span>').join('')}</h2></div>

@@ -1,5 +1,6 @@
 import { lightField } from './light-field.js';
 import { mountCoop } from './coop.js';
+import { mountLab } from './systems.js';
 
 const clamp = value => Math.max(0, Math.min(1, value));
 
@@ -16,7 +17,7 @@ export function mountSequence(opening) {
   const saveData=Boolean(navigator.connection?.saveData);
   const chapters=[...sequence.querySelectorAll('[data-chapter]')].map(node=>({
     node, frame:node.querySelector('.chapter-frame'), video:node.querySelector('video'),
-    canvas:node.querySelector('[data-scroll-model]'), start:0, height:0, frameHeight:0, model:null
+    canvas:node.querySelector('[data-scroll-model]'), labRoot:node.querySelector('.field-lab'), lab:null, start:0, height:0, frameHeight:0, model:null
   }));
   let override=null;
   try { override=sessionStorage.getItem('showcase-motion'); } catch { /* Optional preference. */ }
@@ -104,10 +105,14 @@ export function mountSequence(opening) {
       const end=chapters[i+1]?.start ?? sequenceEnd;
       const inFrame=worldY>=chapter.start-span && worldY<end;
       chapter.node.toggleAttribute('data-pinned',on && inFrame);
-      if(chapter.node===coopNode) {
+      if(chapter.node===coopNode || chapter.labRoot) {
         const focused=focus>=chapter.start && focus<end && !document.hidden && !hiddenByDialog();
         const progress=clamp((worldY-chapter.start)/Math.max(1,end-span*.74-chapter.start));
-        coop.update(focused,on,progress);
+        if(chapter.node===coopNode)coop.update(focused,on,progress);
+        else {
+          if(inFrame && !chapter.lab)chapter.lab=mountLab(chapter.labRoot);
+          chapter.lab?.update(progress,on,focused);
+        }
       }
       if(!inFrame && (chapter.start>y+vh+80 || end<y-80)) continue;
       const entry=on?clamp((chapter.start-worldY)/Math.max(1,span)):0;

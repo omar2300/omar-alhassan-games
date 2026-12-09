@@ -3,7 +3,7 @@
 <title>Omar Alhassan — Games &amp; interactive work</title><meta name="description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta name="theme-color" content="#301347">
 <link rel="canonical" href="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/"><meta property="og:type" content="website"><meta property="og:title" content="Omar Alhassan — Games &amp; interactive work"><meta property="og:description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta property="og:image" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/media/arcade.jpg"><meta property="og:url" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/">
 <link rel="icon" type="image/webp" href="./media/omar-dragon.webp"><link rel="preload" href="./fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./cinema.css"><link rel="stylesheet" href="./sequence.css">
-<link rel="stylesheet" href="./exhibits.css"><link rel="stylesheet" href="coop.css"><script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
+<link rel="stylesheet" href="./exhibits.css"><link rel="stylesheet" href="coop.css"><link rel="stylesheet" href="./systems.css"><script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="./" aria-label="Omar Alhassan home"><img class="brand-mark" src="./media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main"><a href="./#projects" aria-current="page">Projects</a><a href="./#play">Play</a><a href="./about/">About</a></nav>
@@ -98,20 +98,54 @@
     </div>
   </article><article id="scene-proxileague" class="chapter chapter-tracking" data-chapter data-title="ProxiLeague" aria-labelledby="title-proxileague">
     <div class="chapter-frame">
-      <div class="chapter-stage" aria-hidden="true"><div class="tracker-scope"><img class="tracker-image" loading="lazy" decoding="async" src="media/proxileague-detections.webp" alt=""><div class="scan-sweep"></div></div></div><div class="chapter-scrim"></div>
+      <div class="chapter-stage"><figure class="voice-lab field-lab" data-voice-lab aria-label="ProxiLeague spatial voice demonstration">
+    <div class="voice-face">
+      <div class="voice-views" hidden role="group" aria-label="ProxiLeague views">
+        <button type="button" data-view="scan" aria-pressed="false"><img src="media/proxileague-detections.webp" width="32" height="22" alt="">Detector scan</button>
+        <button type="button" data-view="voice" aria-pressed="true"><i aria-hidden="true"></i>Voice map</button>
+      </div>
+      <div class="voice-map" data-voice-map style="--rift:url('media/proxi-rift.webp')" aria-hidden="true">
+        <div class="voice-radius"></div><div class="voice-near"></div><div class="voice-line"></div>
+        <div class="voice-person talker"><img src="media/proxi-samira.webp" width="56" height="56" alt=""><b>Samira</b></div>
+        <div class="voice-person listener"><img src="media/proxi-anivia.webp" width="56" height="56" alt=""><b>Anivia</b></div>
+        <div class="tracker-scope"><img class="tracker-image" loading="lazy" decoding="async" src="media/proxileague-detections.webp" alt=""><div class="scan-sweep"></div></div>
+      </div>
+      <div class="voice-signal"><span data-position-source>Samira’s voice</span><i aria-hidden="true"><em></em></i><strong data-signal>54%</strong></div>
+      <div class="scan-signal" hidden><span>YOLO validation</span><strong>4 minimaps</strong></div>
+    </div>
+    <div class="scan-tools" hidden><label><span>Scan position</span><input type="range" min="0" max="100" step="1" value="0" aria-label="Scan the four validation maps" data-scan-at></label></div>
+    <figcaption class="voice-tools" hidden>
+      <label><span>Move Anivia</span><input type="range" min="-165" max="165" value="-65" step="1" data-ears aria-label="Move Anivia relative to Samira"></label>
+      <div class="voice-buttons"><button class="field-button" type="button" data-stack aria-pressed="false">Stack icons</button><button class="field-button" type="button" data-audio-check aria-pressed="false">Test sound</button></div>
+      <span class="sr-only" role="status"></span>
+    </figcaption>
+  </figure></div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
-        <div class="chapter-heading"><p class="frame-id"><span>07 / 08</span>Computer vision · Python</p>
+        <div class="chapter-heading"><p class="frame-id"><span>07 / 08</span>Spatial voice · Computer vision</p>
         <h2 id="title-proxileague" style="view-transition-name:title-proxileague" aria-label="ProxiLeague"><span>ProxiLeague</span></h2></div>
-        <div class="chapter-note"><p>Can a minimap tell you who’s close enough to hear? A vision model turns tiny champion portraits into player positions.</p><div class="scene-links"><a class="scene-action" href="projects/proxileague/">See the detections<i aria-hidden="true">↗</i></a></div></div>
+        <div class="chapter-note"><p>I built proximity chat for League of Legends. Scan the minimaps my detector sees, then move Anivia around Samira to hear their distance.</p><div class="scene-links"><a class="scene-action" href="projects/proxileague/">Inside the voice system<i aria-hidden="true">↗</i></a></div></div>
       </div>
     </div>
   </article><article id="scene-movement-simulation" class="chapter chapter-ghost" data-chapter data-title="Movement Simulation" aria-labelledby="title-movement-simulation">
     <div class="chapter-frame">
-      <div class="chapter-stage" aria-hidden="true"><div class="ghost-floor"></div><div class="ghost-model"><img class="ghost-echo echo-far" loading="lazy" decoding="async" src="media/simulation.webp" alt=""><img class="ghost-echo echo-near" loading="lazy" decoding="async" src="media/simulation.webp" alt=""><img class="ghost-actual" loading="lazy" decoding="async" src="media/simulation.webp" alt=""></div></div><div class="chapter-scrim"></div>
+      <div class="chapter-stage"><figure class="level-lab field-lab" data-level-lab data-source="media/simulation-course.json" aria-label="Interactive cutaway of the Movement Simulation level">
+    <div class="level-screen">
+      <img class="level-poster" src="media/simulation.webp" width="1200" height="720" loading="lazy" alt="The Unity test corridor, obstacle and tree from above">
+      <canvas data-level-render aria-hidden="true"></canvas>
+      <div class="level-corners" aria-hidden="true"></div>
+      <div class="level-state"><i></i><span data-phase-name>Level cutaway</span></div>
+      <div class="ghost-key" hidden><span>Earlier ghosts</span><span>Winning run</span><strong data-ghost-result></strong></div>
+    </div>
+    <figcaption class="level-tools" hidden>
+      <button type="button" class="field-button" data-level-play aria-pressed="false">Play reveal</button>
+      <label><span class="sr-only">Explore the simulation stages</span><input type="range" min="0" max="1000" step="5" value="0" data-level-time aria-label="Explore the simulation stages"></label>
+      <button type="button" class="field-button" data-ghost-replay>Race the ghosts</button>
+    </figcaption>
+  </figure></div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
-        <div class="chapter-heading"><p class="frame-id"><span>08 / 08</span>Simulation · Unity</p>
+        <div class="chapter-heading"><p class="frame-id"><span>08 / 08</span>Unity AI · Game design experiment</p>
         <h2 id="title-movement-simulation" style="view-transition-name:title-movement-simulation" aria-label="Movement Simulation"><span>Movement</span><span>Simulation</span></h2></div>
-        <div class="chapter-note"><p>Agents search for a way through a Unity course. I record earlier runs as ghosts so I can compare what each generation learns.</p><div class="scene-links"><a class="scene-action" href="projects/movement-simulation/">Explore the simulation<i aria-hidden="true">↗</i></a></div></div>
+        <div class="chapter-note"><p>I gave Unity’s AI assistant a game to build. You wake up in white space. The ghosts of your earlier attempts show where the walls are. Reach the goal and the whole course comes into view.</p><div class="scene-links"><a class="scene-action" href="projects/movement-simulation/">Inside the experiment<i aria-hidden="true">↗</i></a></div></div>
       </div>
     </div>
   </article>

@@ -6,6 +6,7 @@ import { projects, gameURL, github } from './projects.mjs';
 
 import { aboutBody, retrospectiveURL } from './about.mjs';
 import { gallery } from './gallery.mjs';
+import {voiceLab,levelLab,detectorStudy} from './systems.mjs';
 const checkout = fileURLToPath(new URL('../',import.meta.url));
 const dist = existsSync(path.join(checkout,'media')) ? checkout : path.join(checkout,'dist');
 const origin = (process.env.PORTFOLIO_URL || 'https://omar-alhassan-games.omaralhassan90-d2a.workers.dev').replace(/\/$/,'');
@@ -17,13 +18,14 @@ const locationFor = p => 'projects/' + p.slug + '/';
 const section = (name, body) => '<section class="story-section"><h2>' + name + '</h2><p>' + body + '</p></section>';
 
 function frame({title, description, prefix, route, active, body, shareImage='arcade.jpg'}) {
+  const labCase=route==='projects/proxileague/'||route==='projects/movement-simulation/';
   const nav = (label, href, key) => '<a href="'+href+'"'+(key===active?' aria-current="page"':'')+'>'+label+'</a>';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#301347">
 <link rel="canonical" href="${origin}/${route}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${origin}/media/${shareImage}"><meta property="og:url" content="${origin}/${route}">
 <link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">
-<link rel="stylesheet" href="${prefix}exhibits.css">${route==='' ? '<link rel="stylesheet" href="coop.css">' : ''}<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
+<link rel="stylesheet" href="${prefix}exhibits.css">${route==='' ? '<link rel="stylesheet" href="coop.css">' : ''}${labCase||route===''?`<link rel="stylesheet" href="${prefix}systems.css">`:''}${labCase?`<script type="module" src="${prefix}systems.js"></script>`:''}<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="${prefix}" aria-label="Omar Alhassan home"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main">${nav('Projects',prefix+'#projects','projects')}${nav('Play',prefix+'#play','play')}${nav('About',prefix+'about/','about')}</nav>
@@ -72,6 +74,7 @@ const homeBody = gallery(sequence, escape, filmPoster, filmProjects, reelLink) +
 write('',frame({title: homeTitle, description: homeIntro, prefix:'./', route:'', active:'projects', body:homeBody}));
 
 function special(p) {
+  if(p.slug==='proxileague') return detectorStudy('../../');
   if(p.module==='realms') return `<section class="exhibit"><h2>Scarab in motion</h2><div class="trailer-shell"><div class="trailer-cover"><img src="../../media/scarab-day.webp" alt=""><img class="trailer-flower" src="../../media/scarab-flower.webp" alt=""><a class="trailer-play" data-scarab-video href="https://www.youtube.com/watch?v=BOE7a6gGEw4" aria-label="Watch Scarab on YouTube"><span aria-hidden="true">▶</span> Watch Scarab</a></div></div><p class="caption"><a class="text-link" href="https://www.youtube.com/watch?v=BOE7a6gGEw4">Open video on YouTube</a></p></section>`;
   if(p.module==='car'||p.module==='course') {
     const model=p.module==='car'?'feellab-car':'movement-course';
@@ -126,8 +129,11 @@ for(const p of projects) {
   const playable=p.action ? `<a class="primary" href="${p.action[1]}">${escape(p.action[0])}</a>`:'';
   const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="Three recorded countersteers, comparing the steering input with the rate the car turns"></a><p class="caption">Read each example from the bottom up. The stick input is below. Above it, the three traces show how quickly the nose changes direction after the driver countersteers.</p></section>' : '';
   const clip = gameplayExhibit(p);
-  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art">${p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero')}</div>
-  <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${section(escape(p.sections[1][0]),escape(p.sections[1][1]))}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;
+  const isVoice=p.slug==='proxileague',isLevel=p.slug==='movement-simulation';
+  const heroArt=isVoice?voiceLab('../../'):isLevel?levelLab('../../'):p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero');
+  const heroCaption=isVoice?'Switch between the original four-map detector scan and the voice map. Test Samira’s sound, then stack the portraits. Her voice holds its last known position using the original client’s distance and panning settings.':isLevel?'This cutaway uses my Unity level and six example runs simulated in the browser. Scrub to see where each ghost brushed a wall or landed, or race them together to see which route reached the goal.':'';
+  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art${isVoice?' voice-detail':isLevel?' level-detail':''}">${heroArt}</div>${heroCaption?`<p class="field-caption">${escape(heroCaption)}</p>`:''}
+  <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${p.sections.slice(1).map(([name,body])=>section(escape(name),escape(body))).join('')}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;
   write(locationFor(p),frame({title:p.title+' — Omar Alhassan',description:p.summary,prefix:'../../',route:locationFor(p),active:'projects',body:story,shareImage:imageExists(p.cover)?p.cover:'arcade.jpg'}));
 }
 write('about/',frame({title:'About – Omar Alhassan',description:'Explore Omar’s game design archive, from the GALAXY cabinet to a racing wheel that steers a frog.',route:'about/',prefix:'../',active:'about',shareImage:'galaxy-cabinet.webp',body:aboutBody}));

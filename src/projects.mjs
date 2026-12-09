@@ -66,14 +66,16 @@ export const projects = [
     ]
   },
   {
-    slug: 'proxileague', title: 'ProxiLeague', category: 'Experiments', format: 'Computer vision · Python',
+    slug: 'proxileague', title: 'ProxiLeague', category: 'Experiments', format: 'Spatial voice · Computer vision',
     color: '#73e6b2', cover: 'proxileague-detections.webp', alt: 'Four real validation frames with champion detections from the ProxiLeague minimap model.', art: 'proxi',
-    summary: 'Reading champion positions from a League spectator minimap.',
-    role: 'Systems programming', tools: 'Python / YOLO', context: 'Proximity chat experiment',
-    intro: 'The minimap already contains the information a proximity chat system needs. The challenge is turning a tiny champion portrait into a reliable position.',
+    summary: 'Proximity chat for League of Legends, built around the minimap each player can already see.',
+    role: 'Vision, networking and spatial audio', tools: 'Python / YOLO / WebRTC / Web Audio', context: 'Multiplayer voice prototype',
+    intro: 'I wanted a conversation in lane to fade as someone walked toward the river. Each player runs a Python client. It reads the game resolution and minimap scale, crops that corner of the screen and asks League’s local Live Client Data API which champion and form to look for.',
     sections: [
-      ['From pixels to positions', 'The capture script crops the map, runs the detection model and normalizes its coordinates. It sends positions and confidence alongside champion state.'],
-      ['Seeing the model’s output', 'The four images on this page are real validation frames. The boxes show which icons the model picked out in each minimap.']
+      ['Who is on top in a teamfight?', 'I built 8,000 synthetic training maps and held out another 2,000 for validation. My generator draws allies first, enemies next and the local player last. Some samples pack the portraits into a single fight. The detector has to recognize a champion even when another icon covers most of it.'],
+      ['From one screen to everyone’s headphones', 'Each client sends its champion’s normalized position and confidence to a shared WebSocket relay. The relay broadcasts the combined map about 30 times a second. The browser carries the voices over WebRTC and places each voice in a 3D audio scene. A nearby player is at full volume. Move away and their voice pans and fades.'],
+      ['Keeping a conversation together', 'When portraits pile up, a champion can disappear under someone else. The voice client holds their last known position until a new detection comes in. If the players were already together, they can keep talking through the fight.'],
+      ['When a champion changes the rules', 'Kayn and Mega Gnar have alternate portraits. Viego can move a possessed player’s voice to his own location. Living and dead players normally hear their own group, but I let Yorick hear both.']
     ],
     extra: ['Explore the source',github+'/prxoileague']
   },
@@ -89,14 +91,16 @@ export const projects = [
     ]
   },
   {
-    slug: 'movement-simulation', title: 'Movement Simulation', category: 'Experiments', format: 'Simulation · Unity',
+    slug: 'movement-simulation', title: 'Movement Simulation', category: 'Experiments', format: 'Unity AI · Game design experiment',
     color: '#85c5ff', cover: 'simulation.webp', alt: 'An overhead view of the test corridor and obstacles from the Unity simulation scene.', art: 'sim',
-    summary: 'Generations of agents, recorded ghosts, and changes to movement abilities.',
-    role: 'Simulation programming', tools: 'Unity / C#', context: 'Movement experiment',
-    intro: 'This experiment records runs through a course, measures progress toward a goal and replays earlier attempts as ghosts.',
+    summary: 'You play a training bot that has to learn a level before it can see it.',
+    role: 'Game design and prototyping with Unity’s AI assistant', tools: 'Unity / C# / shaders', context: 'AI-assisted development experiment',
+    intro: 'I wanted to find out what Unity’s AI assistant could handle, so I gave it a game I thought would be hard to build. You control the bot yourself. The opening view is white. A collision is your first clue that there’s a wall in front of you.',
     sections: [
-      ['What changes between runs', 'The simulation moves between running, replaying, resetting and choosing a mutation. Jump, dash, wall-run and lidar are among the available changes.'],
-      ['Keeping a run to compare', 'Ghost recording and playback make a previous attempt visible. The fitness tracker and generation statistics keep the comparison grounded in the run data.']
+      ['Learning a room by touch', 'The clock starts at five seconds. Getting closer to the goal buys more time. The game records your movement on each attempt and replays earlier runs beside you. A ghost stopping in the white space gives you a reference point for your next try.'],
+      ['What a collision leaves behind', 'Brush a wall and a checkered ribbon follows the surface you touched. Your ghosts can leave the same marks. A sonar wave expands in squares when you touch a wall, pull away or land. For a moment you can read the space around the impact.'],
+      ['Earning another sense', 'Training data comes from beating your closest-ever approach to the goal. At the next mutation you can choose jump, dash, wall-run or LiDAR. LiDAR sends sixteen raycasts into a cone ahead of you. The dots mark where those rays hit a surface.'],
+      ['The winning run changes the camera', 'At the goal, the game switches to a spectator replay. Half-unit voxels form the corridor and tree. A cyan laser sweeps upward to expose their surfaces. Now all the ghosts start together. You can watch each one reach the spot where its run ended while the red winner goes on to the goal.']
     ]
   }
 ];
