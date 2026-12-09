@@ -42,14 +42,14 @@ export const projects = [
     module: 'course'
   },
   {
-    slug: 'feellab', title: 'FeelLab', category: 'Experiments', format: 'Driving physics · Unity',
+    slug: 'feellab', title: 'FeelLab', category: 'Experiments', format: 'Steering prototype · Unity',
     color: '#d3a7ff', cover: 'feellab-car.webp', alt: 'The red test vehicle built in the original FeelLab Unity scene.', art: 'feel',
-    summary: 'A driving lab for measuring the difference a handling change makes.',
-    role: 'Vehicle programming', tools: 'Unity / C#', context: 'Handling experiment',
-    intro: 'FeelLab gives a steering adjustment a fair comparison. Two runs begin with the same driver inputs, so you can examine how the car responds.',
+    summary: 'My Unity prototype for getting the steering right in a larger street-racing game.',
+    role: 'Vehicle programming', tools: 'Unity / C#', context: 'Steering prototype',
+    intro: 'Cops vs Underground is the working title for a game I’m designing where underground racers and police share a city. Whether you’re racing or giving chase, I want the first ten seconds behind the wheel to feel good. That work starts here, with one car and a bend I know well.',
     sections: [
-      ['Starting a drift the same way twice', 'The comparison feeds the car a timed sequence of steering, throttle and handbrake. Live input takes over after the flick, and the telemetry records what follows.'],
-      ['The test vehicle', 'The simple body, wheel markers and contrasting cabin make the car’s orientation easy to read. The model here comes directly from the Unity scene.']
+      ['One bend, two intentions', 'I take the same bend at about 80 km/h. On one pass I ease onto the gas and expect the car to hold its line. On the next I lift and get back on the throttle to bring the rear around. Then I steer against the slide and feel for the moment the tires catch.'],
+      ['Catching the slide', 'I can switch handling setups mid-corner and keep the car’s speed, gear and steering angle. If the nose hesitates when I steer the other way, I replay the same inputs and look at when the car actually starts to turn. Then I take the corner again.']
     ],
     module: 'car'
   },
@@ -85,7 +85,7 @@ export const projects = [
     intro: 'Bringing a second player into a survival game changes ordinary details, from who controls the camera to when a hit becomes visible.',
     sections: [
       ['Getting into the same session', 'The lobby manager handles Steam lobby creation, invites and joining. The player camera follows its owner while combat is resolved on the server.'],
-      ['Making damage readable', 'The world-space UI Toolkit tally groups rapid hits, stays visible for a moment, then drops and fades.']
+      ['Making damage readable', 'Ten tether hits land every second. Individual hits appear in red. A larger white number adds the damage together so you can read it while moving. I built that tally in world space with UI Toolkit. When the hits stop, it hangs for a beat, counts back down and drops out of view.']
     ]
   },
   {

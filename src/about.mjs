@@ -42,8 +42,8 @@ export const aboutBody = `
   </section>
   <section class="frog-story archive-story" id="frog-driver" aria-labelledby="frog-title">
     <div class="frog-spread" data-frog-playtest>
-      <figure><div class="frog-screen"><video data-frog-game controls muted playsinline preload="none" width="512" height="288" poster="../media/frog-driver-game.webp" src="../media/frog-road.mp4" aria-label="Frog Driver gameplay, from the river into traffic"></video><button type="button" class="frog-start" data-frog-start hidden>Play run</button></div><figcaption>The playtest <span>From the river into traffic</span></figcaption></figure>
-      <figure><video data-frog-wheel="../media/frog-hands.mp4" muted playsinline preload="none" width="310" height="276" poster="../media/frog-driver-wheel.webp" aria-hidden="true"></video><figcaption>At the wheel</figcaption></figure>
+<figure><div class="frog-screen"><video data-frog-game controls muted playsinline preload="none" width="512" height="288" poster="../media/frog-driver-game.webp?cut=2" src="../media/frog-road.mp4?cut=2" aria-label="Frog Driver gameplay and synchronized steering-wheel view"></video><button type="button" class="frog-start" data-frog-start hidden>Play run</button></div><figcaption>The playtest <span>Steering into the river crossing</span></figcaption></figure>
+<figure><video data-frog-wheel="../media/frog-hands.mp4?cut=2" muted playsinline preload="none" width="310" height="276" poster="../media/frog-driver-wheel.webp?cut=2" aria-hidden="true"></video><figcaption>At the wheel</figcaption></figure>
     </div>
     <div class="archive-heading"><p class="eyebrow"><i></i> Alternative controls · Unity</p><h2 id="frog-title">Frog Driver</h2>
     <p>What would Frogger crossed with golf feel like on a racing wheel? We built it to find out. I programmed the game and hooked up the USB wheel and pedals. My teammate made the 3D models.</p>

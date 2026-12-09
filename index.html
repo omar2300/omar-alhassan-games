@@ -3,7 +3,7 @@
 <title>Omar Alhassan — Games &amp; interactive work</title><meta name="description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta name="theme-color" content="#301347">
 <link rel="canonical" href="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/"><meta property="og:type" content="website"><meta property="og:title" content="Omar Alhassan — Games &amp; interactive work"><meta property="og:description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta property="og:image" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/media/arcade.jpg"><meta property="og:url" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/">
 <link rel="icon" type="image/webp" href="./media/omar-dragon.webp"><link rel="preload" href="./fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./cinema.css"><link rel="stylesheet" href="./sequence.css">
-<link rel="stylesheet" href="./exhibits.css"><script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
+<link rel="stylesheet" href="./exhibits.css"><link rel="stylesheet" href="coop.css"><script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="./" aria-label="Omar Alhassan home"><img class="brand-mark" src="./media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main"><a href="./#projects" aria-current="page">Projects</a><a href="./#play">Play</a><a href="./about/">About</a></nav>
@@ -64,18 +64,27 @@
     <div class="chapter-frame">
       <div class="chapter-stage" aria-hidden="true"><video class="scene-film" data-film="media/feellab.mp4" muted playsinline loop preload="none" poster="media/feellab-still.webp" aria-hidden="true"></video><figure class="cutaway"><canvas data-scroll-model="media/feellab-car.json" data-subject="car" style="background-image:url(media/feellab-car.webp)"></canvas><figcaption>Test vehicle · Unity mesh</figcaption></figure></div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
-        <div class="chapter-heading"><p class="frame-id"><span>04 / 08</span>Driving physics · Unity</p>
+        <div class="chapter-heading"><p class="frame-id"><span>04 / 08</span>Steering prototype · Unity</p>
         <h2 id="title-feellab" style="view-transition-name:title-feellab" aria-label="FeelLab"><span>FeelLab</span></h2></div>
-        <div class="chapter-note"><p>Throw the same car into the same corner. Change the countersteer and see where the rear wheels go.</p><div class="scene-links"><a class="scene-action" href="projects/feellab/">See the handling tests<i aria-hidden="true">↗</i></a></div></div>
+        <div class="chapter-note"><p>I want a car that holds its line when I turn in and slides when I ask it to. FeelLab is where I’m building that steering for a larger street-racing game.</p><div class="scene-links"><a class="scene-action" href="projects/feellab/">How I tune the steering<i aria-hidden="true">↗</i></a></div></div>
       </div>
     </div>
   </article><article id="scene-vampire-survive-together" class="chapter chapter-twins" data-chapter data-title="Vampire Survive Together" aria-labelledby="title-vampire-survive-together">
     <div class="chapter-frame">
-      <div class="chapter-stage" aria-hidden="true"><div class="split-monitors"><div class="monitor-labels"><span>Player 01</span><span>Player 02</span></div><video class="scene-film" data-film="media/vampire-survive-together.mp4?cut=2" muted playsinline loop preload="none" poster="media/vampire-survive-together-still.webp" aria-hidden="true"></video><div class="stack-view"><canvas width="648" height="858"></canvas><span>Player 01</span><span>Player 02</span></div></div></div><div class="chapter-scrim"></div>
+      <div class="chapter-stage" aria-hidden="true"><div class="range-ground"></div>
+    <div class="range-rig">
+      <div class="range-orbit orbit-outer"></div><div class="range-orbit orbit-inner"></div>
+      <div class="range-pawn pawn-far"><img src="media/coop.webp" width="1200" height="840" alt="" loading="lazy"><span>P2</span></div>
+      <canvas class="range-beam"></canvas>
+      <div class="damage-readout"><span class="damage-caption">Tether damage</span><div class="damage-digits"><span class="damage-echo">160</span><strong data-coop-total>160</strong></div></div>
+      <div class="damage-ticks"><i>4</i><i>4</i><i>4</i></div>
+      <div class="range-pawn pawn-near"><img src="media/coop.webp" width="1200" height="840" alt="" loading="lazy"><span>P1</span></div>
+    </div>
+    <div class="coop-feeds" data-start-at="7.4" style="--still:url('media/vampire-survive-together-still.webp')"><video class="scene-film" data-film="media/vampire-survive-together.mp4?cut=2" muted playsinline loop preload="none" poster="media/vampire-survive-together-still.webp" aria-hidden="true"></video><figure class="camera-view view-one"><figcaption>Player 01</figcaption><div class="camera-picture"><canvas width="648" height="426"></canvas></div></figure><figure class="camera-view view-two"><figcaption>Player 02</figcaption><div class="camera-picture"><canvas width="648" height="426"></canvas></div></figure></div></div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
         <div class="chapter-heading"><p class="frame-id"><span>05 / 08</span>Co-op survival · Unity</p>
         <h2 id="title-vampire-survive-together" style="view-transition-name:title-vampire-survive-together" aria-label="Vampire Survive Together"><span>Vampire</span><span>Survive Together</span></h2></div>
-        <div class="chapter-note"><p>Stretch a tether between two players and sweep it through the enemies. Watch both cameras as we line up on the practice target.</p><div class="scene-links"><a class="scene-action" href="projects/vampire-survive-together/">Inside the co-op prototype<i aria-hidden="true">↗</i></a></div></div>
+        <div class="chapter-note"><p>Catch an enemy between two players and the tether deals ten hits a second. I made those hits add up in one floating number.</p><div class="coop-controls" hidden role="group" aria-label="Explore the co-op prototype"><button type="button" data-coop-pulse>Fire tether</button><button type="button" data-coop-cameras aria-pressed="false">Both cameras</button><span class="sr-only" role="status"></span></div><div class="scene-links"><a class="minor-link" href="projects/vampire-survive-together/">Inside the co-op prototype<i aria-hidden="true">↗</i></a></div></div>
       </div>
     </div>
   </article><article id="scene-sonic-lost-runners" class="chapter chapter-runner" data-chapter data-title="Sonic Lost Runners" aria-labelledby="title-sonic-lost-runners">

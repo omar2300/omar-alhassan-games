@@ -9,6 +9,22 @@ export function gameplayFilm(slug,prefix='') {
   return `${prefix}media/${slug}.mp4${cut}`;
 }
 
+export const coopCues = {tether:7.4, damage:19.03};
+
+export function coopArena(poster,recording) {
+  const view=(slot,label)=>`<figure class="camera-view view-${slot}"><figcaption>${label}</figcaption><div class="camera-picture"><canvas width="648" height="426"></canvas></div></figure>`;
+  return `<div class="range-ground"></div>
+    <div class="range-rig">
+      <div class="range-orbit orbit-outer"></div><div class="range-orbit orbit-inner"></div>
+      <div class="range-pawn pawn-far"><img src="media/coop.webp" width="1200" height="840" alt="" loading="lazy"><span>P2</span></div>
+      <canvas class="range-beam"></canvas>
+      <div class="damage-readout"><span class="damage-caption">Tether damage</span><div class="damage-digits"><span class="damage-echo">160</span><strong data-coop-total>160</strong></div></div>
+      <div class="damage-ticks"><i>4</i><i>4</i><i>4</i></div>
+      <div class="range-pawn pawn-near"><img src="media/coop.webp" width="1200" height="840" alt="" loading="lazy"><span>P1</span></div>
+    </div>
+    <div class="coop-feeds" data-start-at="${coopCues.tether}" style="--still:url('${poster}')">${recording}${view('one','Player 01')}${view('two','Player 02')}</div>`;
+}
+
 export function scarabPortrait(prefix) {
   const media = prefix + 'media/';
   const motes = dust.map(([x,y,size,period],i) =>

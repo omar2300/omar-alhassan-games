@@ -76,7 +76,7 @@ html:has(.prologue) { overflow-anchor:none; }
 .workshop-spread figcaption,.frog-spread figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding-top:9px; color:#d5c6d1; font:600 .76rem/1.35 Arial,sans-serif; }
 .workshop-spread time { color:#ffe2a5; }
 .frog-story { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); align-items:center; gap:clamp(26px,5vw,85px); }
-.frog-spread { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(0,1fr); gap:12px; align-items:end; }
+.frog-spread { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:12px; align-items:end; }
 .frog-spread video { display:block; width:100%; height:auto; background:#19161e; }
 .frog-screen { position:relative; }
 .frog-start { position:absolute; bottom:10px; left:10px; display:inline-flex; align-items:center; gap:7px; min-height:36px; border:1px solid #f4c478; border-radius:20px; padding:6px 13px; color:#ffe8b5; background:#221927ed; font:700 .77rem/1.1 Arial,sans-serif; cursor:pointer; }
@@ -113,7 +113,7 @@ html:has(.prologue) { overflow-anchor:none; }
 }
 @media (max-width:520px) {
   .frog-spread { grid-template-columns:1fr; }
-  .frog-spread figure:nth-child(2) { width:43%; justify-self:end; }
+  .frog-spread figure:nth-child(2) { width:55%; justify-self:end; }
 }
 @media (max-height:520px) and (min-width:600px) {
   .crest-stage { width:min(26vw,50vh); top:39%; }

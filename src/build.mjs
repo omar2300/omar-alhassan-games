@@ -1,4 +1,4 @@
-import { scarabExhibit, gameplayFilm } from './exhibits.mjs';
+import { scarabExhibit, gameplayFilm, coopCues } from './exhibits.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -23,7 +23,7 @@ function frame({title, description, prefix, route, active, body, shareImage='arc
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#301347">
 <link rel="canonical" href="${origin}/${route}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${origin}/media/${shareImage}"><meta property="og:url" content="${origin}/${route}">
 <link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">
-<link rel="stylesheet" href="${prefix}exhibits.css"><script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
+<link rel="stylesheet" href="${prefix}exhibits.css">${route==='' ? '<link rel="stylesheet" href="coop.css">' : ''}<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="${prefix}" aria-label="Omar Alhassan home"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main">${nav('Projects',prefix+'#projects','projects')}${nav('Play',prefix+'#play','play')}${nav('About',prefix+'about/','about')}</nav>
@@ -61,7 +61,7 @@ function filmPoster(project, prefix) {
 const clipDescriptions = {
   'movement-shooter': 'A grapple across the test arena, a weapon switch, and a shot on the move.',
   'feellab': 'The red test car slides around a left-hand bend, straightens up, then drifts into the next turn.',
-  'vampire-survive-together': 'Follow the tether between the players, then watch the damage numbers climb over the practice target. Both cameras come from the same playtest.',
+  'vampire-survive-together': 'Follow the tether from either player’s camera. In the last exchange, individual hits appear in red while the white damage total climbs past 1,000.',
   'sonic-lost-runners': 'Sonic jumps between walls and races past the red obstacles above the islands.'
 };
 const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span class="reel-play-icon" aria-hidden="true"></span>Watch highlights</a>`:'';
@@ -99,7 +99,7 @@ function gameplayExhibit(project) {
     </video>`;
   }
   const cues = hasVideo && name === 'vampire-survive-together'
-    ? '<div class="film-cues" aria-label="Jump to a gameplay moment" role="group" hidden><button type="button" data-film-cue="7.4">Player tether</button><button type="button" data-film-cue="10.47">Practice target</button></div>' : '';
+    ? `<div class="film-cues" aria-label="Jump to a gameplay moment" role="group" hidden><button type="button" data-film-cue="${coopCues.tether}">Player tether</button><button type="button" data-film-cue="${coopCues.damage}">Damage numbers</button></div>` : '';
   return `<section class="exhibit" id="gameplay"><h2>${title}</h2>${picture}${cues}<p class="caption">${escape(caption || project.summary)}</p></section>`;
 }
 const stillCaptions = {
@@ -124,7 +124,7 @@ const bossExhibit = `<section class="exhibit boss-exhibit" id="boss">
 for(const p of projects) {
   const other=projects[(projects.indexOf(p)+1)%projects.length];
   const playable=p.action ? `<a class="primary" href="${p.action[1]}">${escape(p.action[0])}</a>`:'';
-  const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="The original countersteer evidence chart from FeelLab"></a></section>' : '';
+  const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="Three recorded countersteers, comparing the steering input with the rate the car turns"></a><p class="caption">Read each example from the bottom up. The stick input is below. Above it, the three traces show how quickly the nose changes direction after the driver countersteers.</p></section>' : '';
   const clip = gameplayExhibit(p);
   const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art">${p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero')}</div>
   <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${section(escape(p.sections[1][0]),escape(p.sections[1][1]))}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;

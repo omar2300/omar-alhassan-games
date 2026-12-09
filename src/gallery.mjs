@@ -1,4 +1,4 @@
-import { scarabPortrait, logoMark, logoButton, gameplayFilm } from './exhibits.mjs';
+import { scarabPortrait, logoMark, logoButton, gameplayFilm, coopArena } from './exhibits.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
@@ -14,11 +14,11 @@ const chapters = {
     link: 'How the matches work'
   },
   feellab: {
-    title: ['FeelLab'], kind: 'drift', note: 'Throw the same car into the same corner. Change the countersteer and see where the rear wheels go.',
-    link: 'See the handling tests'
+    title: ['FeelLab'], kind: 'drift', note: 'I want a car that holds its line when I turn in and slides when I ask it to. FeelLab is where I’m building that steering for a larger street-racing game.',
+    link: 'How I tune the steering'
   },
   'vampire-survive-together': {
-    title: ['Vampire', 'Survive Together'], kind: 'twins', note: 'Stretch a tether between two players and sweep it through the enemies. Watch both cameras as we line up on the practice target.',
+    title: ['Vampire', 'Survive Together'], kind: 'twins', note: 'Catch an enemy between two players and the tether deals ten hits a second. I made those hits add up in one floating number.',
     link: 'Inside the co-op prototype'
   },
   'sonic-lost-runners': {
@@ -64,7 +64,7 @@ function stageMedia(p, poster, files) {
     case 'movement-simulation':
       return '<div class="ghost-floor"></div><div class="ghost-model">'+art('simulation.webp','ghost-echo echo-far')+art('simulation.webp','ghost-echo echo-near')+art('simulation.webp','ghost-actual')+'</div>';
     case 'vampire-survive-together':
-      return '<div class="split-monitors"><div class="monitor-labels"><span>Player 01</span><span>Player 02</span></div>'+film(p,poster,files)+'<div class="stack-view"><canvas width="648" height="858"></canvas><span>Player 01</span><span>Player 02</span></div></div>';
+      return coopArena(poster,film(p,poster,files));
     default:
       return film(p,poster,files);
   }
@@ -75,13 +75,15 @@ function scene(p, index, total, escape, getPoster, files) {
   const route='projects/'+p.slug+'/';
   const action=p.action ? `<a class="scene-action" href="${escape(p.action[1])}">${escape(p.action[0])}<i aria-hidden="true">↗</i></a>` : '';
   const focus=p.slug==='movement-shooter' ? '<a class="minor-link" data-flight-open href="projects/movement-shooter/#boss">Try the twin grapple<i aria-hidden="true">↗</i></a>' : '';
+  const coop=p.slug==='vampire-survive-together';
+  const controls=coop ? '<div class="coop-controls" hidden role="group" aria-label="Explore the co-op prototype"><button type="button" data-coop-pulse>Fire tether</button><button type="button" data-coop-cameras aria-pressed="false">Both cameras</button><span class="sr-only" role="status"></span></div>' : '';
   return `<article id="scene-${p.slug}" class="chapter chapter-${item.kind}" data-chapter data-title="${escape(p.title)}" aria-labelledby="title-${p.slug}">
     <div class="chapter-frame">
       <div class="chapter-stage" aria-hidden="true">${stageMedia(p,getPoster(p,''),files)}</div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
         <div class="chapter-heading"><p class="frame-id"><span>${number} / ${String(total).padStart(2,'0')}</span>${escape(p.format)}</p>
         <h2 id="title-${p.slug}" style="view-transition-name:title-${p.slug}" aria-label="${escape(p.title)}">${item.title.map(line=>'<span>'+escape(line)+'</span>').join('')}</h2></div>
-        <div class="chapter-note"><p>${escape(item.note)}</p><div class="scene-links">${action}<a class="${action?'minor-link':'scene-action'}" href="${route}">${escape(item.link)}<i aria-hidden="true">↗</i></a>${focus}</div></div>
+        <div class="chapter-note"><p>${escape(item.note)}</p>${controls}<div class="scene-links">${action}<a class="${action||coop?'minor-link':'scene-action'}" href="${route}">${escape(item.link)}<i aria-hidden="true">↗</i></a>${focus}</div></div>
       </div>
     </div>
   </article>`;

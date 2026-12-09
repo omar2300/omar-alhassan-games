@@ -1,44 +1,7 @@
 import { lightField } from './light-field.js';
+import { mountCoop } from './coop.js';
 
 const clamp = value => Math.max(0, Math.min(1, value));
-
-// On a narrow screen, recompose the two clean camera panes from the same decoded frame.
-function fitTwinCameras(monitors) {
-  const narrow=matchMedia('(max-width:740px) and (min-height:510px), (min-width:741px) and (max-aspect-ratio:1/1)');
-  const canvas=monitors.querySelector('canvas'), film=monitors.querySelector('video');
-  if(!film || !canvas)return;
-  const ctx=canvas.getContext('2d',{alpha:false});
-  if(!ctx)return;
-  const still=new Image();
-  let callback=0;
-  function draw() {
-    if(!narrow.matches){monitors.removeAttribute('data-stacked');return;}
-    const source=film.readyState>=2?film:still;
-    if(source===still && !still.naturalWidth)return;
-    // The exported stream has two 648 x 426 panes and a six-pixel center gutter.
-    ctx.fillStyle='#45204f';ctx.fillRect(0,0,648,858);
-    ctx.drawImage(source,0,0,648,426,0,0,648,426);
-    ctx.drawImage(source,654,0,648,426,0,432,648,426);
-    monitors.setAttribute('data-stacked','');
-  }
-  function animate() {
-    callback=0;draw();
-    if(!narrow.matches || film.paused || document.hidden)return;
-    callback=film.requestVideoFrameCallback ? film.requestVideoFrameCallback(animate) : requestAnimationFrame(animate);
-  }
-  function sync() {
-    if(callback) {
-      if(film.cancelVideoFrameCallback) film.cancelVideoFrameCallback(callback);
-      else cancelAnimationFrame(callback);
-      callback=0;
-    }
-    if(narrow.matches && !still.getAttribute('src'))still.src=film.poster;
-    animate();
-  }
-  still.onload=draw;
-  for(const name of ['playing','pause','loadeddata'])film.addEventListener(name,sync);
-  narrow.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
-}
 
 export function mountSequence(opening) {
   const sequence=document.querySelector('.sequence');
@@ -49,7 +12,6 @@ export function mountSequence(opening) {
   const readTitle=bar.querySelector('[data-progress-title]');
   const controls=[...document.querySelectorAll('[data-motion]')];
   const shortcuts=sequence.querySelector('.play-shortcuts');
-  fitTwinCameras(sequence.querySelector('.split-monitors'));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const saveData=Boolean(navigator.connection?.saveData);
   const chapters=[...sequence.querySelectorAll('[data-chapter]')].map(node=>({
@@ -64,6 +26,8 @@ export function mountSequence(opening) {
   let light=null, triedLight=false, lightFrame=0, lastLight=0, clock=0, lookX=0, lookY=0;
   const lightCanvas=opening.querySelector('.prologue-light');
   const hiddenByDialog=()=>Boolean(document.querySelector('dialog[open]'));
+  const coopNode=sequence.querySelector('.chapter-twins');
+  const coop=mountCoop(coopNode,schedule);
 
   function drawLight(now) {
     lightFrame=0;
@@ -140,6 +104,11 @@ export function mountSequence(opening) {
       const end=chapters[i+1]?.start ?? sequenceEnd;
       const inFrame=worldY>=chapter.start-span && worldY<end;
       chapter.node.toggleAttribute('data-pinned',on && inFrame);
+      if(chapter.node===coopNode) {
+        const focused=focus>=chapter.start && focus<end && !document.hidden && !hiddenByDialog();
+        const progress=clamp((worldY-chapter.start)/Math.max(1,end-span*.74-chapter.start));
+        coop.update(focused,on,progress);
+      }
       if(!inFrame && (chapter.start>y+vh+80 || end<y-80)) continue;
       const entry=on?clamp((chapter.start-worldY)/Math.max(1,span)):0;
       const exit=on?clamp((worldY-end+span)/Math.max(1,span)):0;
@@ -166,7 +135,9 @@ export function mountSequence(opening) {
       }
     }
     if(selected!==active) {
-      active=selected;readNumber.textContent=String(active+1).padStart(2,'0');
+      chapters[active]?.node.removeAttribute('data-current');
+      active=selected;chapters[active].node.setAttribute('data-current','');
+      readNumber.textContent=String(active+1).padStart(2,'0');
       readTitle.textContent=chapters[active].node.dataset.title;
       links.forEach((a,i)=>i===active?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
     }
@@ -177,7 +148,8 @@ export function mountSequence(opening) {
     bar.style.setProperty('--sequence-progress',((active+local)/chapters.length).toFixed(4));
     sequence.classList.toggle('staged',on);
     if(on) sequence.style.setProperty('--ending',clamp((worldY-sequenceEnd+span)/Math.max(1,span)).toFixed(4));
-    changeFilm(inShow && on && !document.hidden && !hiddenByDialog()?current.video:null);
+    const showFilm=current.node===coopNode ? coop.wantsFilm() : on;
+    changeFilm(inShow && showFilm && !document.hidden && !hiddenByDialog()?current.video:null);
   }
   function schedule() { if(!pending) pending=requestAnimationFrame(update); }
   function invalidate() { measured=false;schedule(); }
