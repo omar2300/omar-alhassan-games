@@ -7,6 +7,6 @@ const destination=path.join(project,'cloud-dist');
 if (path.dirname(destination) !== path.resolve(project)) throw Error('Invalid build output path');
 rmSync(destination,{recursive:true,force:true});
 mkdirSync(destination,{recursive:true});
-for(const name of ['about','credits','projects','media','fonts','index.html','favicon.ico','ui.js','model.js','cinema.js','light-field.js','style.css','cinema.css','sitemap.xml']) {
+for(const name of ['about','credits','projects','media','fonts','index.html','favicon.ico','ui.js','model.js','cinema.js','light-field.js','grapple.js','style.css','cinema.css','sitemap.xml']) {
   cpSync(path.join(source,name),path.join(destination,name),{recursive:true});
 }

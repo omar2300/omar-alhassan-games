@@ -2,7 +2,23 @@ import { lightField } from './light-field.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const experience = document.querySelector('.experience');
-if (experience) mountGallery(experience);
+if (experience) {
+  mountGallery(experience);
+  const launcher = document.querySelector('[data-flight-open]');
+  const dialog = document.querySelector('.flight-dialog');
+  if (launcher && typeof dialog?.showModal === 'function') {
+    let flight;
+    async function openFlight() {
+      if (!dialog.open) dialog.showModal();
+      flight ||= import('./grapple.js').then(module => module.mountGrapple(dialog));
+      try { (await flight)(); } catch { dialog.close(); location.hash='projects'; }
+    }
+    launcher.addEventListener('click',event=>{event.preventDefault();openFlight();});
+    dialog.querySelector('.flight-close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{if(location.hash==='#grapple') history.replaceState(null,'',location.pathname+location.search);});
+    if(location.hash==='#grapple') openFlight();
+  }
+}
 if (document.querySelector('.detail')) mountReader();
 
 function mountGallery(root) {
@@ -77,7 +93,7 @@ function mountGallery(root) {
   }
   function geometry() {
     const rect = root.getBoundingClientRect();
-    travel = reduced.matches ? 0 : clamp(-rect.top / Math.max(220,rect.height * .6),0,1);
+    travel = reduced.matches ? 0 : clamp(-rect.top / Math.max(180,rect.height-root.querySelector('.experience-pin').clientHeight),0,1);
     root.style.setProperty('--travel', travel.toFixed(3)); tick.dirty=true; requestDraw();
   }
   root.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => choose(current + Number(button.dataset.step))));

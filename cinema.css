@@ -71,6 +71,47 @@
 .boss-controls button { border-radius:3px; padding:8px 12px; }
 .boss-film summary { cursor:pointer; padding:7px 0 12px; font-weight:700; font-size:.85rem; }
 .boss-film video { margin-top:5px; }
+.flight-open { font-size:.86rem; }
+.flight-open span { color:var(--accent); border-color:#c995db; font-size:.87rem; }
+.flight-dialog { width:min(940px,94vw); max-height:93dvh; padding:0; border:1px solid #92749d; border-radius:8px; color:var(--paper); background:#17121f; box-shadow:0 27px 110px #000b; }
+.flight-dialog::backdrop { background:#090711df; backdrop-filter:blur(7px); }
+.flight-dialog header,.flight-dialog footer { display:flex; gap:16px; justify-content:space-between; align-items:center; padding:clamp(14px,2.4vw,25px); }
+.flight-dialog h2 { font:italic 900 clamp(2.4rem,5vw,4.8rem)/.87 Poster,Impact,sans-serif; text-transform:uppercase; letter-spacing:-.03em; margin:0; }
+.flight-dialog h2 span { color:var(--accent); }
+.flight-dialog header p { margin:9px 0 0; font-size:.85rem; color:#d5c6db; }
+.flight-close { align-self:flex-start; border:1px solid #806d8b; border-radius:50%; font-size:1.55rem; width:39px; height:39px; line-height:1; color:var(--paper);background:#281d30; flex:none; }
+.flight-board { position:relative; isolation:isolate; overflow:hidden; width:100%; height:clamp(245px,44vh,445px); border-block:1px solid #504053; touch-action:manipulation;
+  background:linear-gradient(95deg,#1d1029ed,#261a30ef),url("media/arcade.jpg") center/cover; }
+.flight-board::before { content:""; position:absolute; inset:0; background-image:linear-gradient(#cda5e516 1px,transparent 1px),linear-gradient(90deg,#cda5e516 1px,transparent 1px); background-size:36px 36px; pointer-events:none; }
+.flight-board canvas,.flight-gates { position:absolute; inset:0; height:100%; width:100%; }
+.flight-board canvas { pointer-events:none; }
+.flight-dragon { position:absolute; pointer-events:none; z-index:3; left:0; top:0; width:31px; height:31px; filter:drop-shadow(0 0 5px #b15ae2); }
+.flight-gate { position:absolute; display:grid; justify-items:center; transform:translate(-50%,-50%); color:var(--paper); background:transparent; border:0; padding:4px; max-width:110px; }
+.flight-gate img { width:68px; height:38px; object-fit:cover; border:1px solid #aa81bd; border-radius:3px; box-shadow:0 2px 9px #08030d8a; }
+.flight-gate span { max-width:110px; font:700 .65rem/1.05 Barlow,sans-serif; text-transform:uppercase; letter-spacing:.035em; margin-top:3px; }
+.flight-gate[aria-pressed=true] img,.flight-gate:hover img { border-color:#ffd26e; box-shadow:0 0 12px #cd884d77; }
+.flight-gate[data-reached] span { color:var(--accent); }
+.flight-dialog footer { background:#1b1522; }
+.flight-dialog footer strong,.flight-dialog footer small { display:block; }
+.flight-dialog footer strong { font:700 clamp(1.3rem,3vw,2.3rem)/1.08 Barlow,Impact,sans-serif; }
+.flight-dialog footer small { color:#ceb6d9; text-transform:uppercase; font-weight:700; font-size:.62rem; letter-spacing:.11em; }
+.flight-actions { display:flex; align-items:center; gap:12px; }
+.flight-actions button { background:transparent; color:var(--paper); font-size:.78rem; border:1px solid #8e7899; padding:9px; border-radius:3px; }
+.flight-actions button:disabled { opacity:.4; }
+.flight-actions [hidden] { display:none; }
+@media (min-width:701px) and (prefers-reduced-motion:no-preference) {
+  .gallery-console { transform:translate3d(calc(var(--travel,0)*-13px),calc(var(--travel,0)*20px),0) scale(calc(1 + var(--travel,0)*.16)); }
+  .experience-copy { opacity:calc(1 - var(--travel,0)*.27); }
+}
+@media (max-width:560px) {
+  .flight-dialog { width:96vw; }
+  .flight-board { height:clamp(230px,44dvh,385px); }
+  .flight-gate img { width:43px; height:27px; }
+  .flight-gate span { max-width:77px; font-size:.61rem; }
+  .flight-dialog header p { font-size:.76rem; }
+  .flight-actions { gap:6px; }
+  .flight-actions .primary { padding:8px 10px; gap:6px; }
+}
 @supports (view-transition-name:none) {
   @media (prefers-reduced-motion:no-preference) {
     @keyframes chapter-open { from { clip-path:polygon(0 0,11% 0,0 100%,0 100%); transform:scale(1.025); } to { clip-path:polygon(0 0,115% 0,100% 100%,0 100%); transform:none; } }

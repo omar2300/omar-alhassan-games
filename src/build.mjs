@@ -82,7 +82,7 @@ function special(p) {
   if(p.module==='realms') return `<section class="exhibit"><h2>Scarab in motion</h2><div class="trailer-shell"><div class="trailer-cover"><img src="../../media/scarab-day.webp" alt=""><img class="trailer-beetle" src="../../media/scarab-beetle.webp" alt=""><a class="trailer-play" data-scarab-video href="https://www.youtube.com/watch?v=BOE7a6gGEw4" aria-label="Watch Scarab on YouTube"><span aria-hidden="true">▶</span> Watch Scarab</a></div></div><p class="caption"><a class="text-link" href="https://www.youtube.com/watch?v=BOE7a6gGEw4">Open video on YouTube</a></p></section>`;
   if(p.module==='car'||p.module==='course') {
     const model=p.module==='car'?'feellab-car':'movement-course';
-    return `<section class="exhibit"><h2>${p.module==='car'?'Inspect the test car':'Explore the course'}</h2><div class="model-frame"><canvas data-model="../../media/${model}.json" data-subject="${p.module}" data-fallback="../../media/${model}.webp" style="background:center/contain no-repeat url(../../media/${model}.webp)" aria-label="Rotatable view of the original Unity ${p.module==='car'?'car':'course'} geometry"></canvas></div><div class="exhibit-toolbar"><label for="orbit">Rotate model</label><input id="orbit" data-rotation aria-label="Model rotation" type="range" min="0" max="360" value="${p.module==='car'?330:56}"></div></section>`;
+    return `<section class="exhibit"><h2>${p.module==='car'?'Inspect the test car':'Explore the course'}</h2><div class="model-frame"><canvas data-model="../../media/${model}.json" data-subject="${p.module}" data-fallback="../../media/${model}.webp" style="background:center/contain no-repeat url(../../media/${model}.webp)" aria-label="Rotatable view of the original Unity ${p.module==='car'?'car':'course'} geometry"></canvas></div><div class="exhibit-toolbar"><label for="orbit">Rotate model</label><input id="orbit" disabled data-rotation aria-label="Model rotation" type="range" min="0" max="360" value="${p.module==='car'?330:56}"></div></section>`;
   }
   if(p.module==='tiki') return `<section class="exhibit sample-board"><div><p class="eyebrow"><i></i> A sample square</p><h2>Ionia × Support</h2><p>Which champion fits both? Try a square, then launch the full game.</p></div><div class="sample-choices" role="group" aria-label="Pick a champion"><button data-answer="false">Garen</button><button data-answer="true">Karma</button><button data-answer="false">Ashe</button></div><p class="sample-feedback" role="status"></p></section>`;
   return '';
@@ -112,9 +112,9 @@ const bossExhibit = `<section class="exhibit boss-exhibit" id="boss">
   <h2>Inside the boss</h2>
   <div class="model-frame boss-frame"><canvas data-model="../../media/movement-boss.json" data-subject="boss" data-fallback="../../media/movement-boss.webp" style="background:center/contain no-repeat url(../../media/movement-boss.webp)" aria-label="Interactive model of the giant robot from Omar’s Unity scene"></canvas></div>
   <div class="boss-controls">
-    <label>Rotate<input data-rotation type="range" min="0" max="360" value="326"></label>
-    <label>Explode view<input data-explode type="range" min="0" max="100" value="0"></label>
-    <button type="button" data-weak-points aria-pressed="false">Highlight weak points</button>
+    <label>Rotate<input disabled data-rotation type="range" min="0" max="360" value="326"></label>
+    <label>Explode view<input disabled data-explode type="range" min="0" max="100" value="0"></label>
+    <button type="button" disabled data-weak-points aria-pressed="false">Highlight weak points</button>
   </div>
   <p class="caption">Drag to orbit the 64-part robot. Pull it apart to find the six targets on its head, chest, shoulders, and knees.</p>
   <details class="boss-film"><summary>Watch the turntable</summary><video controls playsinline loop muted preload="none" poster="../../media/movement-boss.webp" src="../../media/movement-boss.webm"></video></details>

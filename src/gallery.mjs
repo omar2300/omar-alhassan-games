@@ -11,6 +11,7 @@ export function gallery(projects, escape, getPoster, reelLink) {
     </div>`;
   }).join('');
   const dots = projects.map((p, index) => `<button type="button" class="gallery-dot" data-project-index="${index}" aria-label="Show ${escape(p.title)}" aria-pressed="${index === 0}"><span></span></button>`).join('');
+  const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-label="Grapple to ${escape(p.title)}"><img loading="lazy" src="${getPoster(p,'')}" alt=""><span>${escape(p.title)}</span></button>`).join('');
   return `<section class="experience" aria-labelledby="name">
     <div class="experience-pin">
       <div class="experience-image"></div><canvas class="light-field" aria-hidden="true"></canvas>
@@ -19,7 +20,7 @@ export function gallery(projects, escape, getPoster, reelLink) {
           <p class="eyebrow"><i></i> Game developer <span>/</span> Copenhagen</p>
           <h1 id="name"><span class="name-line"><b>Omar</b></span><span class="name-line"><b>Alhassan<em>.</em></b></span></h1>
           <p class="experience-intro">I build games about movement, competition,<br class="wide-break"> and playing together.</p>
-          <div class="hero-actions"><a class="primary" href="#projects">Explore my projects</a>${reelLink}</div>
+          <div class="hero-actions"><a class="primary" data-flight-open href="#projects">Play the archive</a><a class="reel-link" href="#projects"><span aria-hidden="true">↓</span> Browse projects</a>${reelLink}</div>
         </div>
         <div class="gallery-console" role="region" aria-label="Interactive project gallery" aria-roledescription="carousel">
           <div class="gallery-space" tabindex="0" aria-label="Project gallery. Drag or use the left and right arrow keys.">
@@ -34,5 +35,13 @@ export function gallery(projects, escape, getPoster, reelLink) {
       </div>
       <a class="scroll-cue" href="#projects" aria-label="Scroll to the project archive"><span aria-hidden="true"></span>Project archive</a>
     </div>
-  </section>`;
+  </section>
+  <dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
+    <header><div><h2 id="flight-title">Grapple the archive<span>.</span></h2><p>Tap a project to fire the grapple. Use the arrow keys to steer.</p></div><button class="flight-close" type="button" aria-label="Close playable archive">×</button></header>
+    <div class="flight-board" role="group" aria-label="Project map">
+      <canvas aria-hidden="true"></canvas>
+      <div class="flight-gates">${gates}</div><img class="flight-dragon" src="media/omar-dragon.webp" width="32" height="32" alt="">
+    </div>
+    <footer><div aria-live="polite"><small data-flight-count>0 of 8 reached</small><strong data-flight-name>Choose a project</strong></div><div class="flight-actions"><button type="button" data-release disabled>Release</button><a data-flight-destination class="primary" href="#projects" hidden>Open project</a></div></footer>
+  </dialog>`;
 }

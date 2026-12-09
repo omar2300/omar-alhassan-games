@@ -72,6 +72,7 @@ export async function mountModel(canvas) {
   slider.addEventListener('input',draw);
   spread?.addEventListener('input',draw);
   weak?.addEventListener('click',()=>{weak.setAttribute('aria-pressed',String(weak.getAttribute('aria-pressed')!=='true'));draw()});
+  for (const control of [slider,spread,weak]) if(control) control.disabled=false;
   new ResizeObserver(draw).observe(canvas);
   canvas.style.backgroundImage='none';
   draw();
