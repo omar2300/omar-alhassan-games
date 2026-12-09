@@ -4,6 +4,11 @@ const dust = [
   [73,80,5,19],[78,42,3,13],[86,69,6,20],[92,23,4,18],[96,53,3,16]
 ];
 
+export function gameplayFilm(slug,prefix='') {
+  const cut=slug==='vampire-survive-together' || slug==='vampire-duo-portrait'?'?cut=2':'';
+  return `${prefix}media/${slug}.mp4${cut}`;
+}
+
 export function scarabPortrait(prefix) {
   const media = prefix + 'media/';
   const motes = dust.map(([x,y,size,period],i) =>

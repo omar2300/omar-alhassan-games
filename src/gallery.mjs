@@ -1,4 +1,4 @@
-import { scarabPortrait, logoMark, logoButton } from './exhibits.mjs';
+import { scarabPortrait, logoMark, logoButton, gameplayFilm } from './exhibits.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
@@ -37,7 +37,7 @@ const chapters = {
 
 function film(p, poster, files) {
   if (!files.has(p.slug)) return `<img class="scene-film" loading="lazy" decoding="async" src="${poster}" alt="">`;
-  return `<video class="scene-film" data-film="media/${p.slug}.mp4" muted playsinline loop preload="none" poster="${poster}" aria-hidden="true"></video>`;
+  return `<video class="scene-film" data-film="${gameplayFilm(p.slug)}" muted playsinline loop preload="none" poster="${poster}" aria-hidden="true"></video>`;
 }
 
 function gameBoard() {
