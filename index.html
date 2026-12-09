@@ -3,20 +3,20 @@
 <title>Omar Alhassan — Games &amp; interactive work</title><meta name="description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta name="theme-color" content="#301347">
 <link rel="canonical" href="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/"><meta property="og:type" content="website"><meta property="og:title" content="Omar Alhassan — Games &amp; interactive work"><meta property="og:description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta property="og:image" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/media/arcade.jpg"><meta property="og:url" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/">
 <link rel="icon" type="image/webp" href="./media/omar-dragon.webp"><link rel="preload" href="./fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./cinema.css"><link rel="stylesheet" href="./sequence.css">
-<script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
+<link rel="stylesheet" href="./exhibits.css"><script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="./" aria-label="Omar Alhassan home"><img class="brand-mark" src="./media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main"><a href="./#projects" aria-current="page">Projects</a><a href="./#play">Play</a><a href="./about/">About</a></nav>
 <a class="git-link" href="https://github.com/omar2300">GitHub</a></div></header>
 <main id="main"><section class="prologue" aria-labelledby="name"><div class="prologue-pin">
-      <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas><div class="opening-iris" aria-hidden="true"></div>
-      <div class="crest-stage" aria-hidden="true"><div class="crest-orbit"></div>
-      <div class="crest-reel"><img src="media/movement-shooter-still.webp" alt="" decoding="async" width="360" height="360"><img src="media/scarab-day.webp" alt="" decoding="async" width="360" height="360"><img src="media/tikitakalol.jpg" alt="" decoding="async" width="360" height="360"><img src="media/feellab-still.webp" alt="" decoding="async" width="360" height="360"></div>
-      <img class="opening-crest" src="media/omar-dragon.webp" alt="" width="448" height="448" fetchpriority="high"></div>
+      <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas>
+      <div class="crest-stage" data-ident><div class="crest-orbit" aria-hidden="true"></div>
+      <div class="crest-reel" aria-hidden="true"><img src="media/movement-shooter-still.webp" alt="" decoding="async" width="360" height="360"><img src="media/scarab-day.webp" alt="" decoding="async" width="360" height="360"><img src="media/tikitakalol.jpg" alt="" decoding="async" width="360" height="360"><img src="media/feellab-still.webp" alt="" decoding="async" width="360" height="360"></div>
+      <img class="opening-crest" src="media/omar-dragon.webp" alt="" width="448" height="448" fetchpriority="high"><video class="dragon-film" data-logo-film="media/dragon-ident.mp4" muted playsinline preload="none" aria-hidden="true"></video><a class="ident-control" data-logo-play href="media/dragon-ident.mp4"><i aria-hidden="true"></i><span>Play logo animation</span></a></div>
       <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
       <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
       <p class="prologue-intro">I make games about momentum, competition<br class="wide-break"> and playing together.</p>
-      <div class="opening-actions"><a class="show-link" href="#projects">Explore my projects <i aria-hidden="true">↓</i></a><a class="reel-link" data-open-reel href="projects/movement-shooter/#gameplay"><span aria-hidden="true">▷</span> Watch highlights</a></div></div>
+      <div class="opening-actions"><a class="show-link" href="#projects">Explore my projects <i aria-hidden="true">↓</i></a><a class="reel-link" data-open-reel href="projects/movement-shooter/#gameplay"><span class="reel-play-icon" aria-hidden="true"></span>Watch highlights</a></div></div>
       <div class="hero-baseline"><button type="button" class="motion-control" data-motion aria-pressed="false" hidden>Pause motion</button><a href="#projects">Scroll to explore <b aria-hidden="true">↓</b></a></div>
     </div></section>
     <section class="sequence" id="projects" aria-label="Project showcase">
@@ -37,11 +37,15 @@
     </div>
   </article><article id="scene-scarab" class="chapter chapter-paper" data-chapter data-title="Scarab" aria-labelledby="title-scarab">
     <div class="chapter-frame">
-      <div class="chapter-stage" aria-hidden="true"><img class="paper-bg" loading="lazy" decoding="async" src="media/scarab-day.webp" alt=""><div class="paper-eclipse"></div><img class="paper-actor" loading="lazy" decoding="async" src="media/scarab-beetle.webp" alt=""></div><div class="chapter-scrim"></div>
+      <div class="chapter-stage" aria-hidden="true"><div class="scarab-portrait" aria-hidden="true">
+    <div class="scarab-plane day-plane"><div class="scarab-grain"></div><img class="paper-actor" src="media/scarab-flower.webp" width="653" height="754" alt=""></div>
+    <div class="scarab-rim"></div>
+    <div class="scarab-plane dusk-plane"><div class="scarab-grain"></div><img class="paper-actor" src="media/scarab-beetle.webp" width="573" height="660" alt=""><div class="scarab-dust"><i style="--x:5%;--y:17%;--size:5px;--period:17s;--lag:-2s"></i><i style="--x:12%;--y:64%;--size:3px;--period:13s;--lag:-5.1s"></i><i style="--x:22%;--y:76%;--size:6px;--period:21s;--lag:-8.2s"></i><i style="--x:28%;--y:22%;--size:4px;--period:15s;--lag:-11.3s"></i><i style="--x:36%;--y:57%;--size:3px;--period:19s;--lag:-14.4s"></i><i style="--x:43%;--y:12%;--size:6px;--period:23s;--lag:-17.5s"></i><i style="--x:47%;--y:83%;--size:4px;--period:16s;--lag:-20.6s"></i><i style="--x:55%;--y:38%;--size:3px;--period:17s;--lag:-23.7s"></i><i style="--x:61%;--y:60%;--size:6px;--period:22s;--lag:-26.8s"></i><i style="--x:69%;--y:17%;--size:4px;--period:15s;--lag:-29.900000000000002s"></i><i style="--x:73%;--y:80%;--size:5px;--period:19s;--lag:-33s"></i><i style="--x:78%;--y:42%;--size:3px;--period:13s;--lag:-36.1s"></i><i style="--x:86%;--y:69%;--size:6px;--period:20s;--lag:-39.2s"></i><i style="--x:92%;--y:23%;--size:4px;--period:18s;--lag:-42.300000000000004s"></i><i style="--x:96%;--y:53%;--size:3px;--period:16s;--lag:-45.4s"></i></div></div>
+  </div></div><div class="chapter-scrim"></div>
       <div class="chapter-layout">
         <div class="chapter-heading"><p class="frame-id"><span>02 / 08</span>Puzzle · Windows</p>
         <h2 id="title-scarab" style="view-transition-name:title-scarab" aria-label="Scarab"><span>Scarab</span></h2></div>
-        <div class="chapter-note"><p>Move a beetle in one world to match a flower in the other. Our team won Judge’s Choice at DM i spiludvikling in 2019.</p><div class="scene-links"><a class="scene-action" href="https://venelyx.itch.io/scarab">Download on itch.io<i aria-hidden="true">↗</i></a><a class="minor-link" href="projects/scarab/">Meet the jam team’s game<i aria-hidden="true">↗</i></a></div></div>
+        <div class="chapter-note"><p>Turn the board. Move the beetles in the dark to match their flowers in the light. Our game won Judge’s Choice at DM i spiludvikling in 2019.</p><div class="scene-links"><a class="scene-action" href="https://venelyx.itch.io/scarab">Download on itch.io<i aria-hidden="true">↗</i></a><a class="minor-link" href="projects/scarab/">Meet the jam team’s game<i aria-hidden="true">↗</i></a></div></div>
       </div>
     </div>
   </article><article id="scene-tikitakalol" class="chapter chapter-gridplay" data-chapter data-title="TikiTakaLoL" aria-labelledby="title-tikitakalol">
@@ -109,7 +113,7 @@
     <aside class="afterword"><div class="afterword-inner">
       <img loading="lazy" class="cabinet-photo" src="media/galaxy-cabinet.webp" alt="The GALAXY arcade cabinet my team built.">
       <div><p class="byline">Before university</p><h2>Behind<br>the games</h2>
-      <p>Before these games there was GALAXY, an arcade cabinet we built by hand. I kept the photos, early prototypes and my first dragon animation on my devlog.</p><a class="show-link" href="about/">From the devlog <i aria-hidden="true">↗</i></a></div>
+      <p>We built a cabinet for our multiplayer shooter GALAXY. My devlog also follows a plywood cabinet from its first drawings and a Unity game played with a steering wheel.</p><a class="show-link" href="about/">From the devlog <i aria-hidden="true">↗</i></a><div class="archive-jumps"><a href="about/#workshop">Cabinet drawings</a><a href="about/#frog-driver">Frog Driver</a></div></div>
     </div></aside><dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="media/movement-shooter-still.webp"></video><div class="reel-track" role="group" aria-label="Choose a project clip"><button data-clip="media/movement-shooter.mp4" data-poster="media/movement-shooter-still.webp" aria-pressed="true">Movement Shooter</button><button data-clip="media/feellab.mp4" data-poster="media/feellab-still.webp" aria-pressed="false">FeelLab</button><button data-clip="media/sonic-lost-runners.mp4" data-poster="media/sonic-lost-runners-still.webp" aria-pressed="false">Sonic Lost Runners</button><button data-clip="media/vampire-survive-together.mp4" data-poster="media/vampire-survive-together-still.webp" aria-pressed="false">Vampire Survive Together</button></div></dialog></main>
 <footer><div class="wrap foot"><a class="identity" href="./"><img class="brand-mark" src="./media/omar-dragon.webp" width="40" height="40" alt=""> Omar Alhassan</a><div><a href="./about/">About</a><a href="https://github.com/omar2300">GitHub</a><a href="./credits/">Credits</a></div></div></footer>
 </body></html>

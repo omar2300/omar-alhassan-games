@@ -1,0 +1,99 @@
+/* Keep the arcade and the first live frame on one camera plane for the opening cut. */
+html:has(.prologue) { overflow-anchor:none; }
+.prologue { overflow-anchor:none; }
+.motion-on .prologue { height:106svh; min-height:0; }
+.motion-on .prologue-pin { position:relative; top:0; height:100svh; transform:translate3d(0,var(--intro-pin,0px),0); }
+.motion-on .hero-baseline { bottom:calc(var(--mast-gap,60px) + 14px); }
+.staged .chapter-velocity .chapter-frame { height:100svh; }
+.staged .chapter-nav { opacity:var(--rail-visible,0); }
+.motion-off .prologue,.motion-off .chapter { height:auto; min-height:0; }
+.motion-off .chapter+.chapter { margin-top:0; }
+.motion-off .prologue-pin,.motion-off .chapter-frame { position:relative; top:0; }
+.prologue-copy { z-index:2; }
+.crest-stage { z-index:1; pointer-events:none; }
+.hero-baseline { z-index:2; }
+.dragon-film { display:none; position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:100%; aspect-ratio:16/9; height:auto; object-fit:contain; background:#080b1b; border:1px solid #8e73964d; }
+[data-ident][data-playing] .dragon-film { display:block; }
+.crest-stage[data-playing] .opening-crest,.crest-stage[data-playing] .crest-reel,.crest-stage[data-playing] .crest-orbit,.signature[data-playing] .signature-stage img { visibility:hidden; }
+.crest-stage .dragon-film { width:114%; max-width:none; }
+.ident-control { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:max-content; max-width:100%; min-height:36px; border:1px solid #bf9a806e; border-radius:30px; background:#201726ed; color:#ffdf9a; font:700 .73rem/1.1 Arial,sans-serif; padding:7px 13px; pointer-events:auto; }
+.ident-control:hover,.ident-control:focus-visible { background:#372739; color:#fff2ce; border-color:#ffd578; }
+.ident-control i { width:7px; height:8px; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%); }
+[data-ident][data-playing] .ident-control i { clip-path:none; }
+.crest-stage .ident-control { position:absolute; top:98%; left:50%; transform:translateX(-50%); }
+.signature-stage { position:relative; aspect-ratio:16/9; }
+.signature .ident-control { margin-top:15px; }
+.archive-jumps,.archive-end { display:flex; flex-wrap:wrap; gap:10px 24px; }
+.archive-jumps { margin-top:15px; font-size:.84rem; }
+.archive-jumps a,.archive-end a,.workshop-spread figcaption a { text-decoration:underline; text-underline-offset:4px; }
+
+/* Both sides use exactly the same camera. The diagonal reveals the subject and paper together. */
+.scarab-portrait,.scarab-plane,.scarab-grain,.scarab-rim,.scarab-dust { position:absolute; inset:0; pointer-events:none; }
+.scarab-portrait { --cut:calc(124% - var(--dusk,0)*148%); overflow:hidden; background:#bd8e53; }
+.scarab-plane { overflow:hidden; isolation:isolate; }
+.scarab-grain { background:url("media/scarab-day.webp") center / cover no-repeat; transform:translateX(calc(var(--entry,0)*1.5%)) scale(calc(1.035 + var(--entry,0)*.09 + var(--run,0)*.025)); }
+.dusk-plane { background:#44475f; clip-path:polygon(var(--cut) 0,150% 0,150% 100%,calc(var(--cut) - 21%) 100%); }
+.dusk-plane .scarab-grain { filter:grayscale(1); mix-blend-mode:luminosity; opacity:.42; }
+.scarab-rim { background:#4e273c50; clip-path:polygon(calc(var(--cut) - 2.4%) 0,var(--cut) 0,calc(var(--cut) - 21%) 100%,calc(var(--cut) - 23.4%) 100%); }
+.paper-actor { position:absolute; width:min(37vw,535px); height:71%; object-fit:contain; left:62%; top:47%; transform:translate(calc(-50% + var(--entry,0)*16% + var(--run,0)*14%),calc(-50% + var(--entry,0)*15%)) rotate(calc(-16deg + var(--run,0)*36deg)); filter:drop-shadow(18px 23px 10px #48241c69); }
+.staged .chapter-paper .paper-actor { translate:calc(var(--away,0)*-6vw) calc(var(--away,0)*-6vh); scale:calc(1 + var(--away,0)*.25); }
+.dusk-plane .paper-actor { filter:drop-shadow(15px 20px 11px #17172586); }
+.scarab-dust i { position:absolute; left:var(--x); top:var(--y); width:var(--size); height:var(--size); border-radius:50%; background:#fff; opacity:.4; filter:blur(1px); box-shadow:0 0 5px 2px #e2e7ffad,0 0 12px 4px #d9e1ff52; }
+@keyframes dusk-mote { 0% { opacity:0; transform:translate3d(-9px,12px,0) scale(.8); } 38% { opacity:.75; } 72% { opacity:.32; } 100% { opacity:0; transform:translate3d(18px,-24px,0) scale(.85); } }
+@media (prefers-reduced-motion:no-preference) {
+  .scarab-dust i { animation:dusk-mote var(--period) ease-in-out var(--lag) infinite paused; }
+  .motion-on .chapter-paper[data-pinned][data-dark] .scarab-dust i,.scarab-study[data-dark][data-in-view] .scarab-dust i { animation-play-state:running; }
+  .scarab-study .dusk-plane,.scarab-study .scarab-rim { transition:clip-path 1.05s cubic-bezier(.44,.07,.28,.98); }
+  .scarab-study .paper-actor { transition:transform 1.05s cubic-bezier(.44,.07,.28,.98); }
+}
+.chapter-paper .chapter-scrim { opacity:calc(1 - var(--dusk,0)); }
+.chapter-paper[data-dark-type] { --title-color:#fff1cf; }
+.chapter-paper[data-dark-type] .frame-id,.chapter-paper[data-dark-type] .chapter-note,.chapter-paper[data-dark-type] .minor-link { color:#fff1d9; text-shadow:0 1px 5px #24253f88; }
+.chapter-paper[data-dark-type] .chapter-note { border-color:#efc978; }
+.chapter-paper[data-dark-type] .scene-action { color:#302236; background:#ffdf9a; border-color:#ffdf9a; }
+.scarab-study { --run:.34; border:1px solid #6c5159; }
+.scarab-study[data-dark] { --run:.75; }
+.scarab-window { position:relative; width:100%; aspect-ratio:2.55; min-height:235px; overflow:hidden; }
+.scarab-window .paper-actor { height:80%; top:49%; left:60%; width:47%; }
+.scarab-inscription { position:absolute; left:clamp(16px,5%,76px); bottom:clamp(16px,9%,68px); display:grid; justify-items:start; gap:9px; color:#351a31; }
+.scarab-inscription span { font:italic 900 clamp(34px,4.5vw,75px)/.87 Poster,Impact,sans-serif; text-transform:uppercase; }
+.scarab-study[data-dark] .scarab-inscription { color:#fff0d0; }
+.scarab-inscription button { padding:9px 13px; border:1px solid #f3cd8c; color:#ffe7bd; cursor:pointer; background:#302235; font:700 .77rem/1.2 Arial,sans-serif; }
+.scarab-inscription button::after { content:" ↻"; }
+.trailer-flower { position:absolute; top:42%; left:50%; width:17%; height:33%; transform:translate(-50%,-50%); object-fit:contain; }
+
+.archive-story { scroll-margin-top:30px; margin-top:clamp(50px,7vw,100px); padding-top:clamp(30px,5vw,68px); border-top:1px solid #745768; }
+.archive-heading h2 { margin:0; color:#ffe5af; font:italic 900 clamp(46px,6.6vw,104px)/.87 Poster,Impact,sans-serif; letter-spacing:-.025em; text-transform:uppercase; }
+.archive-heading>p:not(.eyebrow) { font-size:clamp(1rem,1.35vw,1.22rem); line-height:1.52; max-width:48ch; }
+.archive-story figure { margin:0; }
+.archive-story figure img { display:block; }
+.workshop-story { display:grid; grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr); gap:clamp(25px,5vw,80px); align-items:center; }
+.workshop-spread { display:grid; grid-template-columns:minmax(0,1.23fr) minmax(0,.77fr); gap:12px; align-items:end; }
+.workshop-spread img { width:100%; height:auto; }
+.workshop-spread figcaption,.frog-spread figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding-top:9px; color:#d5c6d1; font:600 .76rem/1.35 Arial,sans-serif; }
+.workshop-spread time { color:#ffe2a5; }
+.frog-story { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); align-items:center; gap:clamp(26px,5vw,85px); }
+.frog-spread { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:13px; align-items:end; }
+.frog-spread img { width:100%; height:auto; }
+.frog-spread figure:nth-child(2) { border-top:2px solid #f5b054; padding-top:6px; }
+.archive-end { margin-top:clamp(38px,6vw,84px); padding-top:16px; border-top:1px solid #70586b; justify-content:space-between; }
+@media (max-width:740px) {
+  .crest-stage .ident-control { font-size:.65rem; min-height:31px; padding:6px 9px; }
+  .crest-stage { top:25%; }
+  .chapter-paper .paper-actor { left:58%; top:30%; height:45%; width:54%; }
+  .scarab-window { aspect-ratio:1.55; min-height:194px; }
+  .scarab-window .paper-actor { left:65%; top:41%; height:66%; width:52%; }
+  .scarab-inscription { bottom:13px; left:14px; gap:5px; }
+  .scarab-inscription span { font-size:clamp(22px,6.6vw,36px); }
+  .workshop-story,.frog-story { grid-template-columns:1fr; }
+  .frog-story .archive-heading { grid-row:1; }
+  .archive-jumps { gap:8px 14px; font-size:.76rem; }
+}
+@media (max-width:385px) {
+  .crest-stage { top:19%; }
+  .crest-stage .ident-control { top:95%; }
+}
+@media (max-height:520px) and (min-width:600px) {
+  .crest-stage { width:min(26vw,50vh); top:39%; }
+  .chapter-paper .paper-actor { top:45%; left:67%; width:35vw; height:69%; }
+}

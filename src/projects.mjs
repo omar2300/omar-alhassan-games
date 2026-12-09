@@ -5,13 +5,13 @@ export const github = 'https://github.com/omar2300';
 export const projects = [
   {
     slug: 'scarab', title: 'Scarab', category: 'Games', format: 'Puzzle · Windows',
-    color: '#ffc16e', cover: 'scarab-day.webp', alt: 'The warm paper-textured board from Scarab, with its original beetle artwork.', art: 'scarab',
-    summary: 'A puzzle played between the worlds of the living and the dead.',
+    color: '#ffc16e', cover: 'scarab-day.webp', alt: 'The warm paper from the light side of the Scarab puzzle board.', art: 'scarab',
+    summary: 'Turn one board between light and dark. Move the beetles on the dark side to match their flowers on the light side.',
     role: 'Game design, music, sound effects, and level design', tools: 'Unity', context: 'DM i spiludvikling · 2019',
     action: ['Download on itch.io','https://venelyx.itch.io/scarab'],
-    intro: 'Scarab is the game my friends and I made for DM i spiludvikling in 2019. The puzzle is to move the beetles into position to match the flowers on the other side. I worked on the game design, composed the music, made the sound effects, and designed some of the levels.',
+    intro: 'Scarab is the game my friends and I made for DM i spiludvikling in 2019. I worked on the game design, composed the music, made the sound effects, and designed some of the levels.',
     sections: [
-      ['One board, two worlds', 'The warm day board and the cooler night board give the two realms different identities. The game video shows how the board changes as you move between them.'],
+      ['One board, two worlds', 'In the light, you can see which flowers need to meet. Flip to the dark side and each flower becomes a beetle you can move. Its flower follows that move when you flip back. Soft white dust drifts across the dark side and fades into the paper.'],
       ['A weekend with the team', 'Scarab placed first in Judge’s Choice. The judges also ranked it first for Fun, Feel, and Use of Theme. The Windows build is still available on our team’s itch.io page.']
     ],
     module: 'realms', extra: ['Official jam results','https://itch.io/jam/dm-i-spiludvikling-2019/results']

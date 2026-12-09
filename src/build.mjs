@@ -1,3 +1,4 @@
+import { scarabExhibit } from './exhibits.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -22,7 +23,7 @@ function frame({title, description, prefix, route, active, body, shareImage='arc
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#301347">
 <link rel="canonical" href="${origin}/${route}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${origin}/media/${shareImage}"><meta property="og:url" content="${origin}/${route}">
 <link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">
-<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
+<link rel="stylesheet" href="${prefix}exhibits.css"><script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="${prefix}" aria-label="Omar Alhassan home"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main">${nav('Projects',prefix+'#projects','projects')}${nav('Play',prefix+'#play','play')}${nav('About',prefix+'about/','about')}</nav>
@@ -37,9 +38,9 @@ function artwork(p, prefix, mode='cover') {
   const external=p.cover.startsWith('https://');
   const has=external||imageExists(p.cover);
   const img = has ? `<img class="poster-img" src="${external?p.cover:media+p.cover}" alt="${escape(p.alt)}" ${mode==='hero'?'fetchpriority="high"':'loading="lazy"'} decoding="async">` : '';
-  const beetle = p.art==='scarab' ? `<img class="beetle" src="${media}scarab-beetle.webp" alt="" decoding="async">` : '';
+
   const typeTreatment = !has ? `<span aria-hidden="true" class="type-cover">${escape(p.title)}</span>` : '';
-  return `<div class="poster poster-${p.art} ${has?'':'type-only'}" style="--project:${p.color};view-transition-name:poster-${p.slug}">${img}${beetle}${typeTreatment}</div>`;
+  return `<div class="poster poster-${p.art} ${has?'':'type-only'}" style="--project:${p.color};view-transition-name:poster-${p.slug}">${img}${typeTreatment}</div>`;
 }
 
 function write(route, html) {
@@ -59,7 +60,7 @@ const clipDescriptions = {
   'vampire-survive-together': 'Both player cameras capture the same nine seconds. Follow the aiming rings and damage numbers as the attacks land in each view.',
   'sonic-lost-runners': 'Sonic jumps between walls and races past the red obstacles above the islands.'
 };
-const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span aria-hidden="true">▷</span> Watch highlights</a>`:'';
+const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span class="reel-play-icon" aria-hidden="true"></span>Watch highlights</a>`:'';
 const reel=filmProjects.length?`<dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="${filmPoster(filmProjects[0],'')}"></video><div class="reel-track" role="group" aria-label="Choose a project clip">${filmProjects.map((p,i)=>`<button data-clip="media/${p.slug}.mp4" data-poster="${filmPoster(p,'')}" aria-pressed="${i===0}">${escape(p.title)}</button>`).join('')}</div></dialog>`:'';
 const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','proxileague','movement-simulation'];
 const sequence = sequenceOrder.map(slug => projects.find(project => project.slug === slug));
@@ -67,7 +68,7 @@ const homeBody = gallery(sequence, escape, filmPoster, filmProjects, reelLink) +
 write('',frame({title: homeTitle, description: homeIntro, prefix:'./', route:'', active:'projects', body:homeBody}));
 
 function special(p) {
-  if(p.module==='realms') return `<section class="exhibit"><h2>Scarab in motion</h2><div class="trailer-shell"><div class="trailer-cover"><img src="../../media/scarab-day.webp" alt=""><img class="trailer-beetle" src="../../media/scarab-beetle.webp" alt=""><a class="trailer-play" data-scarab-video href="https://www.youtube.com/watch?v=BOE7a6gGEw4" aria-label="Watch Scarab on YouTube"><span aria-hidden="true">▶</span> Watch Scarab</a></div></div><p class="caption"><a class="text-link" href="https://www.youtube.com/watch?v=BOE7a6gGEw4">Open video on YouTube</a></p></section>`;
+  if(p.module==='realms') return `<section class="exhibit"><h2>Scarab in motion</h2><div class="trailer-shell"><div class="trailer-cover"><img src="../../media/scarab-day.webp" alt=""><img class="trailer-flower" src="../../media/scarab-flower.webp" alt=""><a class="trailer-play" data-scarab-video href="https://www.youtube.com/watch?v=BOE7a6gGEw4" aria-label="Watch Scarab on YouTube"><span aria-hidden="true">▶</span> Watch Scarab</a></div></div><p class="caption"><a class="text-link" href="https://www.youtube.com/watch?v=BOE7a6gGEw4">Open video on YouTube</a></p></section>`;
   if(p.module==='car'||p.module==='course') {
     const model=p.module==='car'?'feellab-car':'movement-course';
     return `<section class="exhibit"><h2>${p.module==='car'?'Inspect the test car':'Explore the course'}</h2><div class="model-frame"><canvas data-model="../../media/${model}.json" data-subject="${p.module}" data-fallback="../../media/${model}.webp" style="background:center/contain no-repeat url(../../media/${model}.webp)" aria-label="Rotatable view of the original Unity ${p.module==='car'?'car':'course'} geometry"></canvas></div><div class="exhibit-toolbar"><label for="orbit">Rotate model</label><input id="orbit" disabled data-rotation aria-label="Model rotation" type="range" min="0" max="360" value="${p.module==='car'?330:56}"></div></section>`;
@@ -113,11 +114,11 @@ for(const p of projects) {
   const playable=p.action ? `<a class="primary" href="${p.action[1]}">${escape(p.action[0])}</a>`:'';
   const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="The original countersteer evidence chart from FeelLab"></a></section>' : '';
   const clip = gameplayExhibit(p);
-  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art">${artwork(p,'../../','hero')}</div>
+  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art">${p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero')}</div>
   <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${section(escape(p.sections[1][0]),escape(p.sections[1][1]))}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;
   write(locationFor(p),frame({title:p.title+' — Omar Alhassan',description:p.summary,prefix:'../../',route:locationFor(p),active:'projects',body:story,shareImage:imageExists(p.cover)?p.cover:'arcade.jpg'}));
 }
-write('about/',frame({title:'About – Omar Alhassan',description:'Meet Omar the Dragon, the developer behind Scarab and a handmade GALAXY arcade cabinet.',route:'about/',prefix:'../',active:'about',shareImage:'galaxy-cabinet.webp',body:aboutBody}));
+write('about/',frame({title:'About – Omar Alhassan',description:'Explore Omar’s game design archive, from the GALAXY cabinet to a racing wheel that steers a frog.',route:'about/',prefix:'../',active:'about',shareImage:'galaxy-cabinet.webp',body:aboutBody}));
 write('credits/',frame({title:'Credits — Omar Alhassan',description:'Project and photography credits.',route:'credits/',prefix:'../',active:'',body:`<div class="wrap editorial"><p class="eyebrow"><i></i> Portfolio</p><h1>Credits<span>.</span></h1><div class="credit-list">
 <p><b>Dragon mark and early project archive</b><a href="${retrospectiveURL}">Omar Alhassan on Almost Pro Gamer</a></p>
 <p><b>Homepage arcade photograph</b><a href="https://unsplash.com/photos/m3hn2Kn5Bns">Carl Raw on Unsplash</a></p>

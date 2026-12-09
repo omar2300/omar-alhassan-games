@@ -1,4 +1,18 @@
 const trailer=document.querySelector('[data-scarab-video]');
+const study=document.querySelector('[data-scarab-demo]');
+if(study){
+  const flip=study.querySelector('[data-flip]'),side=study.querySelector('[data-side]');
+  let dark=false;
+  flip.addEventListener('click',()=>{
+    dark=!dark;
+    study.style.setProperty('--dusk',dark?'1':'0');
+    study.toggleAttribute('data-dark',dark);
+    flip.textContent=dark?'Turn to light':'Turn to dark';
+    side.textContent=dark?'Dark side':'Light side';
+  });
+  flip.hidden=false;
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>study.toggleAttribute('data-in-view',entry.isIntersecting)).observe(study);
+}
 if(trailer)trailer.addEventListener('click',e=>{
   e.preventDefault();
   const frame=document.createElement('iframe');

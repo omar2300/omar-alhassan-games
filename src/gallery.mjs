@@ -1,3 +1,4 @@
+import { scarabPortrait, logoFilm, logoButton } from './exhibits.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
@@ -5,7 +6,7 @@ const chapters = {
     link: 'Inside the FPS'
   },
   scarab: {
-    title: ['Scarab'], kind: 'paper', note: 'Move a beetle in one world to match a flower in the other. Our team won Judge’s Choice at DM i spiludvikling in 2019.',
+    title: ['Scarab'], kind: 'paper', note: 'Turn the board. Move the beetles in the dark to match their flowers in the light. Our game won Judge’s Choice at DM i spiludvikling in 2019.',
     link: 'Meet the jam team’s game'
   },
   tikitakalol: {
@@ -55,7 +56,7 @@ function stageMedia(p, poster, files) {
       return film(p,poster,files) + `<figure class="cutaway"><canvas data-scroll-model="media/${model}.json" data-subject="${boss?'boss':'car'}" style="background-image:url(media/${model}.webp)"></canvas><figcaption>${boss?'Boss assembly · 64 parts':'Test vehicle · Unity mesh'}</figcaption></figure>`;
     }
     case 'scarab':
-      return art('scarab-day.webp','paper-bg')+'<div class="paper-eclipse"></div>'+art('scarab-beetle.webp','paper-actor');
+      return scarabPortrait('');
     case 'tikitakalol':
       return art('tikitakalol.jpg','scene-film splash') + gameBoard();
     case 'proxileague':
@@ -101,10 +102,10 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
   const options=projects.map(p=>`<li><a href="#scene-${p.slug}">${escape(p.title)}</a></li>`).join('');
   const play=projects.filter(p=>p.action).map(p=>`<a href="${escape(p.action[1])}">${escape(p.title)} <span aria-hidden="true">↗</span></a>`).join('');
   return `<section class="prologue" aria-labelledby="name"><div class="prologue-pin">
-      <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas><div class="opening-iris" aria-hidden="true"></div>
-      <div class="crest-stage" aria-hidden="true"><div class="crest-orbit"></div>
-      <div class="crest-reel">${['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>`<img src="${getPoster(projects.find(p=>p.slug===slug),'')}" alt="" decoding="async" width="360" height="360">`).join('')}</div>
-      <img class="opening-crest" src="media/omar-dragon.webp" alt="" width="448" height="448" fetchpriority="high"></div>
+      <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas>
+      <div class="crest-stage" data-ident><div class="crest-orbit" aria-hidden="true"></div>
+      <div class="crest-reel" aria-hidden="true">${['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>`<img src="${getPoster(projects.find(p=>p.slug===slug),'')}" alt="" decoding="async" width="360" height="360">`).join('')}</div>
+      <img class="opening-crest" src="media/omar-dragon.webp" alt="" width="448" height="448" fetchpriority="high">${logoFilm('')}${logoButton('')}</div>
       <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
       <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
       <p class="prologue-intro">I make games about momentum, competition<br class="wide-break"> and playing together.</p>
@@ -124,6 +125,6 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
     <aside class="afterword"><div class="afterword-inner">
       <img loading="lazy" class="cabinet-photo" src="media/galaxy-cabinet.webp" alt="The GALAXY arcade cabinet my team built.">
       <div><p class="byline">Before university</p><h2>Behind<br>the games</h2>
-      <p>Before these games there was GALAXY, an arcade cabinet we built by hand. I kept the photos, early prototypes and my first dragon animation on my devlog.</p><a class="show-link" href="about/">From the devlog <i aria-hidden="true">↗</i></a></div>
+      <p>We built a cabinet for our multiplayer shooter GALAXY. My devlog also follows a plywood cabinet from its first drawings and a Unity game played with a steering wheel.</p><a class="show-link" href="about/">From the devlog <i aria-hidden="true">↗</i></a><div class="archive-jumps"><a href="about/#workshop">Cabinet drawings</a><a href="about/#frog-driver">Frog Driver</a></div></div>
     </div></aside>`;
 }

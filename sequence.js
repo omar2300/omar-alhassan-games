@@ -60,7 +60,7 @@ export function mountSequence(opening) {
   try { override=sessionStorage.getItem('showcase-motion'); } catch { /* Optional preference. */ }
   const moving=()=>override===null ? !reduced.matches && !saveData : override==='on';
   let active=-1, player=null, blockedPlayer=null, pending=0, measured=false;
-  let openingTop=0, openingEnd=0, openingRun=0, rail=0, layoutHeight=0, sequenceEnd=0;
+  let openingTop=0, openingEnd=0, openingRun=0, rail=0, sequenceEnd=0;
   let light=null, triedLight=false, lightFrame=0, lastLight=0, clock=0, lookX=0, lookY=0;
   const lightCanvas=opening.querySelector('.prologue-light');
   const hiddenByDialog=()=>Boolean(document.querySelector('dialog[open]'));
@@ -98,7 +98,6 @@ export function mountSequence(opening) {
     openingTop=opening.getBoundingClientRect().top+scroll;
     openingEnd=openingTop+opening.offsetHeight;
     rail=bar.offsetHeight;
-    layoutHeight=opening.querySelector('.prologue-pin').offsetHeight;
     for (const chapter of chapters) {
       chapter.start=chapter.node.getBoundingClientRect().top+scroll;
       chapter.height=chapter.node.offsetHeight;
@@ -121,13 +120,19 @@ export function mountSequence(opening) {
     pending=0;
     if(!measured) measure();
     const y=window.scrollY, vh=window.innerHeight, on=moving();
-    openingRun=on?clamp((y-openingTop)/Math.max(1,openingEnd-openingTop-layoutHeight)):0;
-    if (y<openingEnd+vh) opening.style.setProperty('--travel',openingRun.toFixed(4));
-    syncLight(y<openingEnd && y+vh>openingTop);
-
     const span=Math.min(vh-rail,chapters[0].frameHeight)*.69;
     const focus=y+rail+span*.52;
     const worldY=y+rail;
+    openingRun=on?clamp(1-(chapters[0].start-worldY)/span):0;
+    if(y<openingEnd+vh) {
+      opening.style.setProperty('--travel',openingRun.toFixed(4));
+      opening.style.setProperty('--intro-pin',Math.min(openingEnd-openingTop,Math.max(0,y-openingTop)).toFixed(1)+'px');
+      opening.style.setProperty('--mast-gap',Math.max(0,openingTop-y).toFixed(1)+'px');
+    }
+    const railEntry=clamp((y-openingEnd+26)/26);
+    bar.style.setProperty('--rail-visible',railEntry.toFixed(3));
+    bar.inert=on && !railEntry;
+    syncLight(y<openingEnd && y+vh>openingTop);
     let selected=0;
     for(let i=0;i<chapters.length;i++) {
       const chapter=chapters[i];
@@ -139,10 +144,16 @@ export function mountSequence(opening) {
       const entry=on?clamp((chapter.start-worldY)/Math.max(1,span)):0;
       const exit=on?clamp((worldY-end+span)/Math.max(1,span)):0;
       const run=on?clamp((worldY-chapter.start)/Math.max(1,end-span*.74-chapter.start)):.82;
-      if(on && inFrame) chapter.node.style.setProperty('--pin',(worldY-chapter.start).toFixed(1)+'px');
+      if(on && inFrame) chapter.node.style.setProperty('--pin',((i===0?y:worldY)-chapter.start).toFixed(1)+'px');
       chapter.node.style.setProperty('--entry',entry.toFixed(4));
       chapter.node.style.setProperty('--run',run.toFixed(4));
       chapter.node.style.setProperty('--away',exit.toFixed(4));
+      if(chapter.node.id==='scene-scarab'){
+        const dusk=on?clamp((run-.10)/.68):1;
+        chapter.node.style.setProperty('--dusk',dusk.toFixed(4));
+        chapter.node.toggleAttribute('data-dark',dusk>.05);
+        chapter.node.toggleAttribute('data-dark-type',dusk>.66);
+      }
       const hold=on?clamp((run-.22)/.46):0;
       chapter.node.style.setProperty('--hold',hold.toFixed(4));
       if(on && chapter.canvas && !chapter.loading) {
@@ -160,7 +171,7 @@ export function mountSequence(opening) {
       links.forEach((a,i)=>i===active?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
     }
     const current=chapters[active];
-    const inShow=focus>=chapters[0].start && focus<sequenceEnd;
+    const inShow=worldY>chapters[0].start-span && focus<sequenceEnd;
     const end=chapters[active+1]?.start || sequenceEnd;
     const local=clamp((y+rail-current.start)/Math.max(1,end-current.start));
     bar.style.setProperty('--sequence-progress',((active+local)/chapters.length).toFixed(4));

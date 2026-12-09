@@ -1,0 +1,31 @@
+const dust = [
+  [5,17,5,17],[12,64,3,13],[22,76,6,21],[28,22,4,15],[36,57,3,19],
+  [43,12,6,23],[47,83,4,16],[55,38,3,17],[61,60,6,22],[69,17,4,15],
+  [73,80,5,19],[78,42,3,13],[86,69,6,20],[92,23,4,18],[96,53,3,16]
+];
+
+export function scarabPortrait(prefix) {
+  const media = prefix + 'media/';
+  const motes = dust.map(([x,y,size,period],i) =>
+    `<i style="--x:${x}%;--y:${y}%;--size:${size}px;--period:${period}s;--lag:-${i*3.1+2}s"></i>`).join('');
+  return `<div class="scarab-portrait" aria-hidden="true">
+    <div class="scarab-plane day-plane"><div class="scarab-grain"></div><img class="paper-actor" src="${media}scarab-flower.webp" width="653" height="754" alt=""></div>
+    <div class="scarab-rim"></div>
+    <div class="scarab-plane dusk-plane"><div class="scarab-grain"></div><img class="paper-actor" src="${media}scarab-beetle.webp" width="573" height="660" alt=""><div class="scarab-dust">${motes}</div></div>
+  </div>`;
+}
+
+export function scarabExhibit(prefix) {
+  return `<section class="scarab-study" id="board" data-scarab-demo aria-label="Scarab artwork in light and dark">
+    <div class="scarab-window">${scarabPortrait(prefix)}<div class="scarab-inscription"><span data-side aria-live="polite">Light side</span>
+    <button type="button" data-flip hidden>Turn to dark</button></div></div>
+  </section>`;
+}
+
+export function logoFilm(prefix) {
+  return `<video class="dragon-film" data-logo-film="${prefix}media/dragon-ident.mp4" muted playsinline preload="none" aria-hidden="true"></video>`;
+}
+
+export function logoButton(prefix) {
+  return `<a class="ident-control" data-logo-play href="${prefix}media/dragon-ident.mp4"><i aria-hidden="true"></i><span>Play logo animation</span></a>`;
+}
