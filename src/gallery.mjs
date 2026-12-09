@@ -1,4 +1,4 @@
-import { scarabPortrait, logoFilm, logoButton } from './exhibits.mjs';
+import { scarabPortrait, logoMark, logoButton } from './exhibits.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
@@ -18,7 +18,7 @@ const chapters = {
     link: 'See the handling tests'
   },
   'vampire-survive-together': {
-    title: ['Vampire', 'Survive Together'], kind: 'twins', note: 'Two cameras follow the same fight. Each player aims independently while the server decides which hits land.',
+    title: ['Vampire', 'Survive Together'], kind: 'twins', note: 'Stretch a tether between two players and sweep it through the enemies. Watch both cameras as we line up on the practice target.',
     link: 'Inside the co-op prototype'
   },
   'sonic-lost-runners': {
@@ -90,9 +90,9 @@ function scene(p, index, total, escape, getPoster, files) {
 function flight(projects, escape, getPoster) {
   const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-pressed="false"><img loading="lazy" src="${getPoster(p,'')}" alt=""><span>${escape(p.title)}</span></button>`).join('');
   return `<dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
-    <header><div><h2 id="flight-title">Twin grapple</h2><p>Tap two different projects, then release to fling between them. Tap an attached anchor to unhook it. Arrows steer, 1 and 2 select a hook, R releases.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
-    <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" src="media/omar-dragon.webp" width="32" height="32" alt=""></div>
-    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1"><span>Open project ↗</span><small data-flight-target>Choose an anchor</small></a></div>
+    <header><div><h2 id="flight-title">Twin grapple</h2><p>Hook a project or two. Drag back on the field and let go to fling. Space releases both hooks. Tap the field or press F to fire. Arrows steer.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
+    <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" draggable="false" src="media/omar-dragon.webp" width="32" height="32" alt=""></div>
+    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release aria-keyshortcuts="Space R" disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1"><span>Open project ↗</span><small data-flight-target>Choose an anchor</small></a></div>
     <div class="rig-readout"><span role="status" data-flight-status>Choose your first anchor.</span><small data-flight-count>0 of ${projects.length} reached</small></div>
   </dialog>`;
 }
@@ -105,7 +105,7 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
       <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas>
       <div class="crest-stage" data-ident><div class="crest-orbit" aria-hidden="true"></div>
       <div class="crest-reel" aria-hidden="true">${['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>`<img src="${getPoster(projects.find(p=>p.slug===slug),'')}" alt="" decoding="async" width="360" height="360">`).join('')}</div>
-      <img class="opening-crest" src="media/omar-dragon.webp" alt="" width="448" height="448" fetchpriority="high">${logoFilm('')}${logoButton('')}</div>
+      ${logoMark('',true)}${logoButton('')}</div>
       <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
       <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
       <p class="prologue-intro">I make games about momentum, competition<br class="wide-break"> and playing together.</p>

@@ -1,5 +1,4 @@
-// The Unity controller flings the player toward the midpoint of two separated static anchors.
-// Here the anchors are project destinations and the same interaction runs in a two-dimensional arena.
+// The project gates act as the two grapple anchors in this playable version of the portfolio.
 export function mountGrapple(dialog) {
   const board=dialog.querySelector('.flight-board'), dragon=board.querySelector('.flight-dragon');
   const canvas=board.querySelector('canvas'), ctx=canvas.getContext('2d');
@@ -16,10 +15,13 @@ export function mountGrapple(dialog) {
   const still=()=>reduced.matches || document.documentElement.classList.contains('motion-off') || !ctx;
   let w=0,h=0,x=0,y=0,vx=0,vy=0,active=0,targets=[],frame=0,last=0;
   let heading=[0,-1],burst=0,near=-1;
+  let pull=null,aim=null,pulse=null,spaceHeld=false;
+  const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 
   function resize() {
     const width=board.clientWidth,height=board.clientHeight;
     if(!width || !height || (width===w && height===h)) return;
+    cancelPull();clearPulse();aim=null;
     x=w?x*width/w:width*.48;y=h?y*height/h:height*.55;
     if(w) for(const hook of hooks) if(hook) hook.length*=width/w;
     w=width;h=height;
@@ -58,6 +60,7 @@ export function mountGrapple(dialog) {
   }
   function anchor(index,slot) {
     resize();if(!targets[index])return;
+    cancelPull();
     const occupied=hooks.findIndex(hook=>hook?.index===index);
     if(occupied>=0) {
       hooks[occupied]=null;select(occupied);
@@ -69,9 +72,9 @@ export function mountGrapple(dialog) {
     heading=[dx/span,dy/span];near=-1;offer(index);
     if(!old) {
       vx-=dy/span*38;vy+=dx/span*38;select(1-slot);
-      status.textContent=labels[slot]+' attached. Choose a second anchor.';
+      status.textContent=labels[slot]+' attached. Pull back or choose a second anchor.';
     }else{
-      status.textContent='Both hooks attached. Release to slingshot.';
+      status.textContent='Both hooks attached. Drag back to aim your fling.';
     }
     if(still() && !old){x=tx;y=ty;markReached(index);}
     sync();paint();run();
@@ -79,8 +82,18 @@ export function mountGrapple(dialog) {
   function launch() {
     if (releaseButton.disabled) return;
     const [left,right]=hooks;
+    const held=detachPointer();
     let fired=false;
-    if(left && right) {
+    const drawn=held?.moved && Math.hypot(held.x-x,held.y-y)>=4;
+    if(drawn) {
+      const dx=held.x-x,dy=held.y-y,distance=Math.hypot(dx,dy);
+      heading=[dx/distance,dy/distance];
+      const speed=(.45+2.35*distance/held.limit)*Math.min(w,h);
+      vx=heading[0]*speed;vy=heading[1]*speed;burst=1;fired=true;
+      if(still()){
+        x=clamp(x+dx*2.7,12,w-12);y=clamp(y+dy*2.7,12,h-12);
+      }
+    }else if(left && right) {
       const a=targets[left.index],b=targets[right.index];
       const spread=Math.hypot(a[0]-b[0],a[1]-b[1]);
       if(spread>=Math.min(w,h)*.18) {
@@ -93,8 +106,53 @@ export function mountGrapple(dialog) {
       }
     }
     hooks.fill(null);select(0);sync();
-    status.textContent=fired?'Slingshot released. Both hooks are free.':'Released. Choose another anchor.';
-    dialog.dataset.lastRelease=fired?'slingshot':'coast';
+    status.textContent=fired?'Launched. Tap the field or press F to fire.':'Hooks released. Choose another anchor.';
+    dialog.dataset.lastRelease=drawn?'drag':fired?'slingshot':'coast';
+    last=performance.now();
+    paint();run();
+  }
+  function localPoint(event){
+    const rect=board.getBoundingClientRect();
+    return [event.clientX-rect.left-board.clientLeft,event.clientY-rect.top-board.clientTop];
+  }
+  function detachPointer(){
+    const prior=pull;pull=null;delete board.dataset.pulling;
+    if(prior && board.hasPointerCapture(prior.id))board.releasePointerCapture(prior.id);
+    return prior;
+  }
+  function cancelPull(){
+    const held=detachPointer();
+    if(!held)return;
+    x=held.x;y=held.y;last=performance.now();paint();run();
+  }
+  function movePull(point){
+    if(!pull || !pull.attached)return;
+    let dx=point[0]-pull.start[0],dy=point[1]-pull.start[1];
+    const distance=Math.hypot(dx,dy);
+    if(!pull.moved && distance<6)return;
+    pull.moved=true;board.dataset.pulling='';
+    const scale=Math.min(1,pull.limit/(distance||1));
+    x=clamp(pull.x+dx*scale,12,w-12);y=clamp(pull.y+dy*scale,12,h-12);
+    paint();
+  }
+  function clearPulse(){
+    if(pulse?.gate>=0)delete gates[pulse.gate].dataset.pulseHit;
+    pulse=null;
+  }
+  function shoot(point){
+    const dx=point?point[0]-x:heading[0],dy=point?point[1]-y:heading[1],len=Math.hypot(dx,dy);
+    const ux=len>.1?dx/len:heading[0],uy=len>.1?dy/len:heading[1];
+    let distance=Math.min(ux>0?(w-x)/ux:ux<0?-x/ux:Infinity,uy>0?(h-y)/uy:uy<0?-y/uy:Infinity),gate=-1;
+    const radius=w<560?14:21;
+    targets.forEach(([tx,ty],i)=>{
+      const along=(tx-x)*ux+(ty-y)*uy;
+      if(along>10 && along<distance && Math.abs((tx-x)*uy-(ty-y)*ux)<radius){distance=along;gate=i;}
+    });
+    clearPulse();
+    if(gate>=0)status.textContent='Pulse hit '+gates[gate].dataset.name+'.';
+    if(still())return;
+    pulse={from:[x,y],to:[x+ux*distance,y+uy*distance],gate,life:.24};
+    if(gate>=0)gates[gate].dataset.pulseHit='';
     paint();run();
   }
   function paint() {
@@ -114,11 +172,25 @@ export function mountGrapple(dialog) {
       ctx.lineWidth=2;ctx.strokeStyle=colors[i];ctx.stroke();
       ctx.beginPath();ctx.arc(tx,ty,5,0,Math.PI*2);ctx.stroke();
     });
+    if(pull?.moved){
+      const dx=pull.x-x,dy=pull.y-y,length=Math.hypot(dx,dy)||1;
+      ctx.save();ctx.strokeStyle='#ffdc8d';ctx.lineWidth=1.5;
+      ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(x,y);
+      ctx.lineTo(x+dx*2.7,y+dy*2.7);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.arc(x,y,21,-Math.PI/2,-Math.PI/2+Math.PI*2*length/pull.limit);ctx.stroke();ctx.restore();
+    }
+    if(pulse){
+      ctx.save();ctx.globalAlpha=pulse.life/.24;ctx.strokeStyle='#b8fff0';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.moveTo(...pulse.from);ctx.lineTo(...pulse.to);ctx.stroke();
+      ctx.beginPath();ctx.arc(...pulse.to,4+(.24-pulse.life)*35,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
   }
   function run(){if(!frame && dialog.open && !document.hidden && !still())frame=requestAnimationFrame(tick);}
   function tick(now) {
     frame=0;if(!dialog.open || document.hidden || still())return;
     const dt=Math.min(.028,(now-last)/1000||.016);last=now;
+    if(pulse){pulse.life-=dt;if(pulse.life<=0)clearPulse();}
+    if(pull?.attached){paint();if(pulse)run();return;}
     const attached=hooks.filter(Boolean).length;
     let ax=0,ay=0;
     for(let i=0;i<hooks.length;i++){
@@ -142,26 +214,55 @@ export function mountGrapple(dialog) {
     near=candidate;burst=Math.max(0,burst-dt*1.1);
     trail.push([x,y]);if(trail.length>25)trail.shift();
     paint();
-    if(pressed.size || Math.hypot(vx,vy)>.8 || attached || burst)run();
+    if(pressed.size || Math.hypot(vx,vy)>.8 || attached || burst || pulse)run();
     else {trail.length=0;paint();}
   }
   gates.forEach((g,i)=>{
     g.addEventListener('click',()=>anchor(i,active));
     g.addEventListener('contextmenu',event=>{event.preventDefault();anchor(i,1);});
   });
+  board.addEventListener('pointerdown',event=>{
+    if(event.button!==0 || !event.isPrimary || pull || event.target.closest('.flight-gate'))return;
+    event.preventDefault();
+    aim=localPoint(event);
+    pull={id:event.pointerId,start:aim,x,y,attached:hooks.some(Boolean),moved:false,limit:Math.min(w,h)*.36};
+    board.setPointerCapture(event.pointerId);
+  });
+  board.addEventListener('pointermove',event=>{
+    if(!event.isPrimary)return;
+    aim=localPoint(event);
+    if(pull?.id===event.pointerId)movePull(aim);
+  });
+  board.addEventListener('pointerup',event=>{
+    if(pull?.id!==event.pointerId)return;
+    aim=localPoint(event);movePull(aim);
+    if(pull.moved){launch();return;}
+    const tapped=Math.hypot(aim[0]-pull.start[0],aim[1]-pull.start[1])<7;
+    detachPointer();if(tapped)shoot(aim);last=performance.now();run();
+  });
+  for(const event of ['pointercancel','lostpointercapture'])board.addEventListener(event,e=>{if(pull?.id===e.pointerId)cancelPull();});
+  board.addEventListener('dragstart',e=>e.preventDefault());
   selectors.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
   releaseButton.addEventListener('click',launch);
   dialog.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey)return;
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(key==='1'||key==='2'){select(Number(key)-1);return;}
+    if(key===' ' && (hooks.some(Boolean) || spaceHeld)){
+      event.preventDefault();spaceHeld=true;if(!event.repeat)launch();return;
+    }
     if(key==='r' && !event.repeat){launch();return;}
+    if(key==='f' && !event.repeat){event.preventDefault();shoot(aim);return;}
     if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','w','a','s','d'].includes(key))return;
     event.preventDefault();pressed.add(key);run();
   });
-  window.addEventListener('keyup',event=>pressed.delete(event.key.length===1?event.key.toLowerCase():event.key));
-  window.addEventListener('blur',()=>pressed.clear());
-  function stop(){pressed.clear();cancelAnimationFrame(frame);frame=0;last=0;}
+  window.addEventListener('keyup',event=>{
+    if(event.key===' ' && spaceHeld){event.preventDefault();spaceHeld=false;}
+    pressed.delete(event.key.length===1?event.key.toLowerCase():event.key);
+  });
+  function stop(){cancelPull();clearPulse();spaceHeld=false;pressed.clear();cancelAnimationFrame(frame);frame=0;last=0;paint();}
+  window.addEventListener('blur',stop);
+  window.addEventListener('focus',run);
   dialog.addEventListener('close',stop);
   document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
   new ResizeObserver(resize).observe(board);

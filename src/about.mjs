@@ -1,4 +1,4 @@
-import { logoFilm, logoButton } from './exhibits.mjs';
+import { logoMark, logoButton } from './exhibits.mjs';
 
 export const blogURL = 'https://www.tumblr.com/almost-pro-gamer';
 export const retrospectiveURL = blogURL + '/742291732404781056/what-iv-been-doing';
@@ -12,7 +12,7 @@ export const aboutBody = `
       <p class="profile-intro">I make games in Copenhagen. I like building things you can feel in your hands, from the joystick on an arcade cabinet to the swing of a grapple.</p>
     </div>
     <figure class="signature" data-ident>
-      <div class="signature-stage"><img src="../media/omar-dragon.webp" width="448" height="448" alt="Omar's purple dragon curled into a gold letter O">${logoFilm('../')}</div>
+      <div class="signature-stage">${logoMark('../')}</div>
       <figcaption>
         <h2>Omar the Dragon</h2>
         <p>The name stuck after a Tekken 7 tournament. I drew the dragon into the O in my name and animated the mark in After Effects.</p>
@@ -41,11 +41,13 @@ export const aboutBody = `
     </div>
   </section>
   <section class="frog-story archive-story" id="frog-driver" aria-labelledby="frog-title">
-    <div class="frog-spread"><figure><img src="../media/frog-driver-wheel.webp" loading="lazy" width="484" height="437" alt="A player gripping the orange steering wheel during a Frog Driver test"><figcaption>The controller</figcaption></figure>
-    <figure><img src="../media/frog-driver-game.webp" loading="lazy" width="400" height="225" alt="The frog and a cluster of cars on the road in the original playtest"><figcaption>In game, at the same instant</figcaption></figure></div>
+    <div class="frog-spread" data-frog-playtest>
+      <figure><video data-frog-game controls muted playsinline preload="none" width="512" height="288" poster="../media/frog-driver-game.webp" src="../media/frog-road.mp4" aria-label="Frog Driver gameplay, from the river into traffic"></video><figcaption>The playtest <span>From the river into traffic</span></figcaption></figure>
+      <figure><video data-frog-wheel="../media/frog-hands.mp4" muted playsinline preload="none" width="310" height="276" poster="../media/frog-driver-wheel.webp" aria-hidden="true"></video><figcaption>At the wheel</figcaption></figure>
+    </div>
     <div class="archive-heading"><p class="eyebrow"><i></i> Alternative controls · Unity</p><h2 id="frog-title">Frog Driver</h2>
     <p>What would Frogger crossed with golf feel like on a racing wheel? We built it to find out. I programmed the game and hooked up the USB wheel and pedals. My teammate made the 3D models.</p>
-    <a class="text-link" href="${retrospectiveURL}">See the original playtest ↗</a></div>
+    <a class="text-link" href="${retrospectiveURL}">Read the original devlog</a></div>
   </section>
   <nav class="archive-end" aria-label="More from Omar"><a class="text-link" href="../projects/scarab/">Inside our winning jam game ↗</a><a class="text-link" href="${blogURL}">Browse Almost Pro Gamer ↗</a></nav>
 </article>`;

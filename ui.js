@@ -29,6 +29,18 @@ for (const button of document.querySelectorAll('[data-answer]')) button.addEvent
   document.querySelector('.sample-feedback').textContent = button.dataset.answer === 'true' ? 'Square claimed. Karma is an Ionian support.' : button.textContent + ' misses this square. Try another champion.';
 });
 const canvases = document.querySelectorAll('canvas[data-model]');
+const portraitScreen=matchMedia('(max-width:740px) and (orientation:portrait)');
+const dualPlayer=document.querySelector('#gameplay video[data-portrait-poster]');
+if(dualPlayer){
+  const widePoster=dualPlayer.poster;
+  function choosePoster(){
+    dualPlayer.poster=portraitScreen.matches?dualPlayer.dataset.portraitPoster:widePoster;
+  }
+  choosePoster();
+  portraitScreen.addEventListener('change',()=>{
+    if(dualPlayer.paused && dualPlayer.currentTime===0){choosePoster();dualPlayer.load();}
+  });
+}
 const reel=document.querySelector('.reel-dialog');
 if(reel && typeof reel.showModal==='function'){
   const player=reel.querySelector('video');
@@ -39,8 +51,9 @@ if(reel && typeof reel.showModal==='function'){
     tracks.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===index)));
     const track=tracks[index];
     player.setAttribute('aria-label',track.textContent+' gameplay highlight');
-    player.poster=track.dataset.poster;
-    player.src=track.dataset.clip;
+    const portrait=portraitScreen.matches && track.dataset.portraitClip;
+    player.poster=portrait?track.dataset.portraitPoster:track.dataset.poster;
+    player.src=portrait || track.dataset.clip;
     player.play().catch(()=>{});
   }
   document.querySelector('[data-open-reel]').addEventListener('click',e=>{e.preventDefault();reel.showModal();playTrack(0)});

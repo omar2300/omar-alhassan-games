@@ -22,8 +22,12 @@ export function scarabExhibit(prefix) {
   </section>`;
 }
 
-export function logoFilm(prefix) {
-  return `<video class="dragon-film" data-logo-film="${prefix}media/dragon-ident.mp4" muted playsinline preload="none" aria-hidden="true"></video>`;
+export function logoMark(prefix, opening = false) {
+  const alt = opening ? '' : "Omar's purple dragon curled into a gold letter O";
+  return `<div class="ident-mark${opening ? ' opening-crest' : ''}">
+    <img src="${prefix}media/omar-dragon.webp" width="448" height="448" alt="${alt}"${opening ? ' fetchpriority="high"' : ''}>
+    <canvas class="dragon-film" data-logo-film="${prefix}media/dragon-reveal.mp4" width="448" height="448" aria-hidden="true"></canvas>
+  </div>`;
 }
 
 export function logoButton(prefix) {

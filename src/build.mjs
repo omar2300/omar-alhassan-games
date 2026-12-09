@@ -49,6 +49,10 @@ function write(route, html) {
   writeFileSync(path.join(folder,'index.html'),html);
 }
 const filmProjects=projects.filter(p=>imageExists(p.slug+'.mp4'));
+function portraitClip(slug,prefix='') {
+  if(slug!=='vampire-survive-together')return '';
+  return ` data-portrait-clip="${prefix}media/vampire-duo-portrait.mp4" data-portrait-poster="${prefix}media/vampire-duo-portrait.webp"`;
+}
 function filmPoster(project, prefix) {
   const still = project.slug + '-still.webp';
   if (imageExists(still)) return prefix + 'media/' + still;
@@ -57,11 +61,11 @@ function filmPoster(project, prefix) {
 const clipDescriptions = {
   'movement-shooter': 'A grapple across the test arena, a weapon switch, and a shot on the move.',
   'feellab': 'The red test car slides around a left-hand bend, straightens up, then drifts into the next turn.',
-  'vampire-survive-together': 'Both player cameras capture the same nine seconds. Follow the aiming rings and damage numbers as the attacks land in each view.',
+  'vampire-survive-together': 'Follow the tether between the players, then watch the damage numbers climb over the practice target. Both cameras come from the same playtest.',
   'sonic-lost-runners': 'Sonic jumps between walls and races past the red obstacles above the islands.'
 };
 const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span class="reel-play-icon" aria-hidden="true"></span>Watch highlights</a>`:'';
-const reel=filmProjects.length?`<dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="${filmPoster(filmProjects[0],'')}"></video><div class="reel-track" role="group" aria-label="Choose a project clip">${filmProjects.map((p,i)=>`<button data-clip="media/${p.slug}.mp4" data-poster="${filmPoster(p,'')}" aria-pressed="${i===0}">${escape(p.title)}</button>`).join('')}</div></dialog>`:'';
+const reel=filmProjects.length?`<dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="${filmPoster(filmProjects[0],'')}"></video><div class="reel-track" role="group" aria-label="Choose a project clip">${filmProjects.map((p,i)=>`<button data-clip="media/${p.slug}.mp4"${portraitClip(p.slug)} data-poster="${filmPoster(p,'')}" aria-pressed="${i===0}">${escape(p.title)}</button>`).join('')}</div></dialog>`:'';
 const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','proxileague','movement-simulation'];
 const sequence = sequenceOrder.map(slug => projects.find(project => project.slug === slug));
 const homeBody = gallery(sequence, escape, filmPoster, filmProjects, reelLink) + reel;
@@ -84,11 +88,19 @@ function gameplayExhibit(project) {
   if (!hasVideo && !hasStill) return '';
   const poster = filmPoster(project, '../../');
   const title = hasVideo ? 'Gameplay highlights' : 'In game';
-  const picture = hasVideo
+  let picture = hasVideo
     ? `<video controls muted playsinline preload="none" poster="${poster}" src="../../media/${name}.mp4" aria-label="${escape(project.title)} gameplay highlight"></video>`
     : `<img class="gameplay-still" loading="lazy" src="${poster}" width="960" height="540" alt="${escape(stillCaptions[name] || project.summary)}">`;
   const caption = hasVideo ? clipDescriptions[name] : stillCaptions[name];
-  return `<section class="exhibit" id="gameplay"><h2>${title}</h2>${picture}<p class="caption">${escape(caption || project.summary)}</p></section>`;
+  if(hasVideo && name==='vampire-survive-together'){
+    picture = `<video controls muted playsinline preload="none" poster="${poster}"${portraitClip(name,'../../')} aria-label="Both player cameras in Vampire Survive Together">
+      <source media="(max-width:740px) and (orientation:portrait)" src="../../media/vampire-duo-portrait.mp4" type="video/mp4">
+      <source src="../../media/${name}.mp4" type="video/mp4">
+    </video>`;
+  }
+  const cues = hasVideo && name === 'vampire-survive-together'
+    ? '<div class="film-cues" aria-label="Jump to a gameplay moment" role="group" hidden><button type="button" data-film-cue="6.3">Player tether</button><button type="button" data-film-cue="10.6">Practice target</button></div>' : '';
+  return `<section class="exhibit" id="gameplay"><h2>${title}</h2>${picture}${cues}<p class="caption">${escape(caption || project.summary)}</p></section>`;
 }
 const stillCaptions = {
   'movement-shooter': 'A grapple line stretches across the neon test arena during an airborne run.',
