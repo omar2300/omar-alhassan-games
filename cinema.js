@@ -20,6 +20,27 @@ if (experience) {
   }
 }
 if (document.querySelector('.detail')) mountReader();
+const logoControl=document.querySelector('[data-logo-play]');
+if (logoControl) {
+  const logo=document.querySelector('[data-animated-logo]');
+  const staticSrc=logo.getAttribute('src');
+  let playing=false,timer;
+  const stop=()=>{
+    clearTimeout(timer);playing=false;logo.onload=null;logo.onerror=null;
+    logo.src=staticSrc;logo.closest('.signature').classList.remove('playing');
+    logoControl.textContent='Play logo animation';
+  };
+  logoControl.addEventListener('click',event=>{
+    event.preventDefault();
+    if(playing){stop();return;}
+    playing=true;logo.closest('.signature').classList.add('playing');
+    logoControl.textContent='Stop animation';
+    logo.onload=()=>{timer=setTimeout(stop,5430);};
+    logo.onerror=()=>{stop();logoControl.textContent='Watch the animation on Tumblr';logoControl.replaceWith(logoControl.cloneNode(true));};
+    logo.src=logo.dataset.animatedLogo;
+  });
+  window.addEventListener('pagehide',stop);
+}
 
 function mountGallery(root) {
   const space = root.querySelector('.gallery-space');
