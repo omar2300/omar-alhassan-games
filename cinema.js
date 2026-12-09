@@ -38,6 +38,19 @@ async function fetchClip(url){
 
 function mountClipCues(cues) {
   const video=cues.parentElement.querySelector('video');
+  const cuts=[...cues.querySelectorAll('[data-cut]')];
+  if(cuts.length){
+    let active=0;
+    function playCut(index){
+      active=index;
+      cuts.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      video.src=cuts[index].dataset.cut;
+      video.play().catch(()=>{});
+    }
+    cuts.forEach((b,i)=>b.addEventListener('click',()=>playCut(i)));
+    video.addEventListener('ended',()=>{if(active+1<cuts.length)playCut(active+1);});
+    cues.hidden=false;return;
+  }
   const sources=[...video.querySelectorAll('source')];
   let buffer=null,blobURL=null,request=0;
   async function loadBuffer(url){
@@ -77,7 +90,7 @@ function mountClipCues(cues) {
 }
 
 function mountIdent(ident) {
-  // Keep the colour/matte film off the page. Only the composited drawing belongs in the mark.
+  // The film carries the original sparks. The registered dragon underneath stays at its native resolution.
   const film=document.createElement('video');
   film.muted=true;film.playsInline=true;film.preload='none';
   const control=ident.querySelector('[data-logo-play]');
@@ -93,7 +106,7 @@ function mountIdent(ident) {
   const pixels=output.createImageData(side,side);
   let started=false,requested=false,failed=false,request=0,frame=0,lastTime=-1;
 
-  // The left half carries the original colours. The right half is its registered opacity mask.
+  // The left half carries light only. The right half is its opacity mask.
   function draw(){
     if(film.readyState<2)return;
     const time=Math.floor(film.currentTime*100/3);
@@ -110,6 +123,9 @@ function mountIdent(ident) {
       }
     }
     output.putImageData(pixels,0,0);
+    const opening=Math.min(1,film.currentTime/.33);
+    const reveal=Math.min(1,Math.max(0,(film.currentTime-3.63)/.90));
+    ident.style.setProperty('--mark-reveal',String(Math.max(1-opening*opening*(3-2*opening),reveal)));
     lastTime=time;
     ident.setAttribute('data-playing','');
   }
@@ -119,7 +135,7 @@ function mountIdent(ident) {
   }
   function stop(){
     request++;requested=false;cancelAnimationFrame(frame);lastTime=-1;
-    film.pause();ident.removeAttribute('data-playing');control.removeAttribute('aria-busy');
+    film.pause();ident.removeAttribute('data-playing');ident.style.removeProperty('--mark-reveal');control.removeAttribute('aria-busy');
     label.textContent=failed?'Open logo film':started?'Replay logo animation':'Play logo animation';
   }
   control.addEventListener('click',event=>{

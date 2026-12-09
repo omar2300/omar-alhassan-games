@@ -15,7 +15,7 @@ html:has(.prologue) { overflow-anchor:none; }
 .ident-mark>img,.ident-mark .dragon-film { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
 .dragon-film { display:none; }
 [data-ident][data-playing] .dragon-film { display:block; }
-[data-ident][data-playing] .ident-mark>img { opacity:0; }
+[data-ident][data-playing] .ident-mark>img { opacity:var(--mark-reveal,1); }
 .crest-reel { transition:opacity .22s ease-out; }
 .crest-stage[data-playing] .crest-reel { opacity:0; }
 .ident-control { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:max-content; max-width:100%; min-height:36px; border:1px solid #bf9a806e; border-radius:30px; background:#201726ed; color:#ffdf9a; font:700 .73rem/1.1 Arial,sans-serif; padding:7px 13px; pointer-events:auto; }
@@ -93,6 +93,12 @@ html:has(.prologue) { overflow-anchor:none; }
 .flight-dialog:not([data-rig="0"]) .flight-dragon { pointer-events:auto; box-sizing:content-box; padding:7px; cursor:grab; }
 .flight-board[data-pulling],.flight-board[data-pulling] .flight-dragon { cursor:grabbing; }
 .flight-gate[data-pulse-hit] img { outline:2px solid #a6f1e7; outline-offset:2px; }
+.flight-gate[data-nearest] span { text-decoration:underline; text-decoration-color:#ffd072; text-underline-offset:3px; }
+.rig-tension { position:absolute; z-index:4; left:10px; bottom:7px; display:flex; align-items:center; gap:5px; padding:3px 6px; border-radius:3px; background:#1b1424ef; color:#ffe3a3; font:600 10px/1.1 Arial,sans-serif; pointer-events:none; }
+.rig-tension meter { width:48px; height:10px; }
+.rig-tension meter::-webkit-meter-optimum-value { background:linear-gradient(90deg,#c883ff,#ffd072); }
+.rig-tension meter::-moz-meter-bar { background:linear-gradient(90deg,#c883ff,#ffd072); }
+.rig-tension span { min-width:3.3ch; text-align:right; font-variant-numeric:tabular-nums; }
 .rig-readout [data-flight-status] { min-height:2.4em; }
 .archive-end { margin-top:clamp(38px,6vw,84px); padding-top:16px; border-top:1px solid #70586b; justify-content:space-between; }
 @media (max-width:740px) {

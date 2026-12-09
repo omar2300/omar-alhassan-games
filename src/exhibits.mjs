@@ -4,8 +4,10 @@ const dust = [
   [73,80,5,19],[78,42,3,13],[86,69,6,20],[92,23,4,18],[96,53,3,16]
 ];
 
-export function gameplayFilm(slug,prefix='') {
-  const cut=slug==='vampire-survive-together' || slug==='vampire-duo-portrait'?'?cut=2':'';
+export function gameplayFilm(slug,prefix='',preview=false) {
+  if(slug==='movement-shooter')return `${prefix}media/movement-shooter.mp4?cut=3`;
+  if(!preview)return `${prefix}media/${slug}-hd.mp4`;
+  const cut=slug==='vampire-survive-together'?'?cut=2':'';
   return `${prefix}media/${slug}.mp4${cut}`;
 }
 
@@ -46,8 +48,8 @@ export function scarabExhibit(prefix) {
 export function logoMark(prefix, opening = false) {
   const alt = opening ? '' : "Omar's purple dragon curled into a gold letter O";
   return `<div class="ident-mark${opening ? ' opening-crest' : ''}">
-    <img src="${prefix}media/omar-dragon.webp" width="448" height="448" alt="${alt}"${opening ? ' fetchpriority="high"' : ''}>
-    <canvas class="dragon-film" data-logo-film="${prefix}media/dragon-reveal.mp4" width="448" height="448" aria-hidden="true"></canvas>
+    <img src="${prefix}media/omar-dragon-hd.webp" width="810" height="810" alt="${alt}"${opening ? ' fetchpriority="high"' : ''}>
+    <canvas class="dragon-film" data-logo-film="${prefix}media/dragon-light.mp4" width="384" height="384" aria-hidden="true"></canvas>
   </div>`;
 }
 

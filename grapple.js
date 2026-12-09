@@ -6,6 +6,7 @@ export function mountGrapple(dialog) {
   const selectors=[...dialog.querySelectorAll('[data-hook]')];
   const releaseButton=dialog.querySelector('[data-release]'), destination=dialog.querySelector('[data-flight-destination]');
   const targetName=destination.querySelector('[data-flight-target]');
+  const meter=board.querySelector('meter'),loadLabel=board.querySelector('[data-tension-value]');
   const status=dialog.querySelector('[data-flight-status]'), tally=dialog.querySelector('[data-flight-count]');
   const desktop=[[.13,.22],[.36,.18],[.62,.17],[.85,.26],[.81,.69],[.57,.76],[.24,.74],[.42,.45]];
   const mobile=[[.16,.16],[.48,.13],[.82,.21],[.70,.47],[.85,.76],[.51,.80],[.19,.74],[.24,.45]];
@@ -14,7 +15,8 @@ export function mountGrapple(dialog) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const still=()=>reduced.matches || document.documentElement.classList.contains('motion-off') || !ctx;
   let w=0,h=0,x=0,y=0,vx=0,vy=0,active=0,targets=[],frame=0,last=0;
-  let heading=[0,-1],burst=0,near=-1;
+  let heading=[0,-1],burst=0,nearest=-1,charge=0;
+  const pulseDuration=.36;
   let pull=null,aim=null,pulse=null,spaceHeld=false;
   const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 
@@ -40,6 +42,7 @@ export function mountGrapple(dialog) {
   }
   function sync() {
     const attached=hooks.filter(Boolean).length;
+    if(!attached)charge=0;
     dialog.dataset.rig=String(attached);releaseButton.disabled=attached===0;
     gates.forEach((g,i)=>{
       const slot=hooks.findIndex(hook=>hook?.index===i);
@@ -48,10 +51,25 @@ export function mountGrapple(dialog) {
     });
   }
   function offer(index) {
+    if(nearest>=0)delete gates[nearest].dataset.nearest;
+    nearest=index;gates[index].dataset.nearest='';
     destination.href=gates[index].dataset.route;
     targetName.textContent=gates[index].dataset.name;
     destination.setAttribute('aria-label','Open '+gates[index].dataset.name);
     destination.removeAttribute('aria-disabled');destination.tabIndex=0;
+  }
+  function updateReadout(){
+    if(!targets.length)return;
+    let closest=0,best=Infinity;
+    targets.forEach(([tx,ty],i)=>{
+      const distance=(tx-x)**2+(ty-y)**2;
+      if(distance<best){best=distance;closest=i;}
+    });
+    if(closest!==nearest)offer(closest);
+    if(best<18*18)markReached(closest);
+    const draw=pull?.moved?Math.min(1,Math.hypot(pull.x-x,pull.y-y)/pull.limit):0;
+    const percent=Math.round(100*(charge+(1-charge)*draw));
+    if(meter.value!==percent){meter.value=percent;loadLabel.textContent=percent+'%';}
   }
   function markReached(index) {
     if(visited.has(index))return;
@@ -69,12 +87,12 @@ export function mountGrapple(dialog) {
     const [tx,ty]=targets[index], dx=tx-x,dy=ty-y, span=Math.hypot(dx,dy)||1;
     const old=hooks[1-slot];
     hooks[slot]={index,length:Math.max(14,span*(slot===0?.52:.27))};
-    heading=[dx/span,dy/span];near=-1;offer(index);
+    heading=[dx/span,dy/span];
     if(!old) {
       vx-=dy/span*38;vy+=dx/span*38;select(1-slot);
       status.textContent=labels[slot]+' attached. Pull back or choose a second anchor.';
     }else{
-      status.textContent='Both hooks attached. Drag back to aim your fling.';
+      status.textContent='Both hooks attached. Fire to wind them tighter.';
     }
     if(still() && !old){x=tx;y=ty;markReached(index);}
     sync();paint();run();
@@ -88,21 +106,21 @@ export function mountGrapple(dialog) {
     if(drawn) {
       const dx=held.x-x,dy=held.y-y,distance=Math.hypot(dx,dy);
       heading=[dx/distance,dy/distance];
-      const speed=(.45+2.35*distance/held.limit)*Math.min(w,h);
+      const speed=(.45+2.35*distance/held.limit)*(1+.80*charge)*Math.min(w,h);
       vx=heading[0]*speed;vy=heading[1]*speed;burst=1;fired=true;
       if(still()){
-        x=clamp(x+dx*2.7,12,w-12);y=clamp(y+dy*2.7,12,h-12);
+        x=clamp(x+dx*2.7*(1+charge*.8),12,w-12);y=clamp(y+dy*2.7*(1+charge*.8),12,h-12);
       }
-    }else if(left && right) {
-      const a=targets[left.index],b=targets[right.index];
+    }else if((left && right) || charge>0) {
+      const a=targets[(left||right).index],b=targets[(right||left).index];
       const spread=Math.hypot(a[0]-b[0],a[1]-b[1]);
-      if(spread>=Math.min(w,h)*.18) {
-        const dx=(a[0]+b[0])/2-x,dy=(a[1]+b[1])/2-y, distance=Math.hypot(dx,dy);
-        const unit=distance>2?[dx/distance,dy/distance]:heading;
-        const tension=Math.min(1,distance/Math.max(30,spread));
-        const speed=Math.min(w,h)*1.12*(1+1.5*tension);
-        vx=unit[0]*speed;vy=unit[1]*speed;burst=1;fired=true;
-        if(still()){x=(a[0]+b[0])/2;y=(a[1]+b[1])/2;}
+      const dx=(a[0]+b[0])/2-x,dy=(a[1]+b[1])/2-y,distance=Math.hypot(dx,dy);
+      const unit=distance>2?[dx/distance,dy/distance]:heading;
+      const stretch=Math.min(1,distance/Math.max(30,spread));
+      const speed=Math.min(w,h)*(.83+.8*stretch+1.8*charge);
+      vx=unit[0]*speed;vy=unit[1]*speed;burst=1;fired=true;
+      if(still()){
+        x=clamp(x+vx*.25,12,w-12);y=clamp(y+vy*.25,12,h-12);
       }
     }
     hooks.fill(null);select(0);sync();
@@ -140,6 +158,7 @@ export function mountGrapple(dialog) {
     pulse=null;
   }
   function shoot(point){
+    if(!w||!h)return;
     const dx=point?point[0]-x:heading[0],dy=point?point[1]-y:heading[1],len=Math.hypot(dx,dy);
     const ux=len>.1?dx/len:heading[0],uy=len>.1?dy/len:heading[1];
     let distance=Math.min(ux>0?(w-x)/ux:ux<0?-x/ux:Infinity,uy>0?(h-y)/uy:uy<0?-y/uy:Infinity),gate=-1;
@@ -149,13 +168,24 @@ export function mountGrapple(dialog) {
       if(along>10 && along<distance && Math.abs((tx-x)*uy-(ty-y)*ux)<radius){distance=along;gate=i;}
     });
     clearPulse();
-    if(gate>=0)status.textContent='Pulse hit '+gates[gate].dataset.name+'.';
-    if(still())return;
-    pulse={from:[x,y],to:[x+ux*distance,y+uy*distance],gate,life:.24};
+    const attached=hooks.some(Boolean),kick=Math.min(w,h)*(attached ? .44 : .30);
+    vx-=ux*kick;vy-=uy*kick;
+    if(attached){
+      charge=Math.min(1,charge+1/3);
+      for(const hook of hooks)if(hook)hook.length=Math.max(7,hook.length*.89);
+    }
+    const hit=gate>=0?'Hit '+gates[gate].dataset.name+'. ':'';
+    status.textContent=hit+(attached?'Tension '+Math.round(charge*100)+'%. Space to fling.':'Recoil. Hook a project to build tension.');
+    if(still()){
+      if(!pull?.moved){x=clamp(x-ux*kick*.08,12,w-12);y=clamp(y-uy*kick*.08,12,h-12);}
+      vx=0;vy=0;paint();return;
+    }
+    pulse={from:[x,y],to:[x+ux*distance,y+uy*distance],gate,life:pulseDuration};
     if(gate>=0)gates[gate].dataset.pulseHit='';
     paint();run();
   }
   function paint() {
+    updateReadout();
     dragon.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) rotate('+Math.max(-20,Math.min(20,vx*.035))+'deg)';
     if(!ctx)return;
     ctx.clearRect(0,0,w,h);
@@ -166,10 +196,11 @@ export function mountGrapple(dialog) {
     hooks.forEach((hook,i)=>{
       if(!hook)return;
       const [tx,ty]=targets[hook.index], dx=tx-x,dy=ty-y;
-      const slack=Math.max(0,hook.length-Math.hypot(dx,dy));
+      const span=Math.hypot(dx,dy)||1,slack=Math.max(0,hook.length-span);
+      const wave=pulse ? Math.sin((1-pulse.life/pulseDuration)*Math.PI*2)*pulse.life/pulseDuration*Math.min(20,span*.18) : 0;
       ctx.beginPath();ctx.moveTo(x+(i?3:-3),y);
-      ctx.quadraticCurveTo(x+dx*.5,y+dy*.5+Math.min(24,slack*.55),tx,ty);
-      ctx.lineWidth=2;ctx.strokeStyle=colors[i];ctx.stroke();
+      ctx.quadraticCurveTo(x+dx*.5-dy/span*wave,y+dy*.5+dx/span*wave+Math.min(24,slack*.55),tx,ty);
+      ctx.lineWidth=2+charge*2;ctx.strokeStyle=colors[i];ctx.stroke();
       ctx.beginPath();ctx.arc(tx,ty,5,0,Math.PI*2);ctx.stroke();
     });
     if(pull?.moved){
@@ -180,9 +211,9 @@ export function mountGrapple(dialog) {
       ctx.beginPath();ctx.arc(x,y,21,-Math.PI/2,-Math.PI/2+Math.PI*2*length/pull.limit);ctx.stroke();ctx.restore();
     }
     if(pulse){
-      ctx.save();ctx.globalAlpha=pulse.life/.24;ctx.strokeStyle='#b8fff0';ctx.lineWidth=2.5;
+      ctx.save();ctx.globalAlpha=pulse.life/pulseDuration;ctx.strokeStyle='#b8fff0';ctx.lineWidth=3;
       ctx.beginPath();ctx.moveTo(...pulse.from);ctx.lineTo(...pulse.to);ctx.stroke();
-      ctx.beginPath();ctx.arc(...pulse.to,4+(.24-pulse.life)*35,0,Math.PI*2);ctx.stroke();ctx.restore();
+      ctx.beginPath();ctx.arc(...pulse.to,4+(pulseDuration-pulse.life)*35,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
   }
   function run(){if(!frame && dialog.open && !document.hidden && !still())frame=requestAnimationFrame(tick);}
@@ -197,7 +228,7 @@ export function mountGrapple(dialog) {
       const hook=hooks[i];if(!hook)continue;
       const [tx,ty]=targets[hook.index],dx=tx-x,dy=ty-y, distance=Math.hypot(dx,dy)||1;
       if(attached===1) hook.length=Math.max(7,hook.length-dt*(i===0?36:78));
-      const stretch=Math.max(0,distance-hook.length), force=stretch*(attached===2?9:17);
+      const stretch=Math.max(0,distance-hook.length), force=stretch*(attached===2?9:17)*(1+.65*charge);
       ax+=dx/distance*force;ay+=dy/distance*force;
     }
     const horizontal=Number(pressed.has('ArrowRight')||pressed.has('d'))-Number(pressed.has('ArrowLeft')||pressed.has('a'));
@@ -207,11 +238,7 @@ export function mountGrapple(dialog) {
     x+=vx*dt;y+=vy*dt;
     if(x<12||x>w-12){x=Math.max(12,Math.min(w-12,x));vx*=-.48;}
     if(y<12||y>h-12){y=Math.max(12,Math.min(h-12,y));vy*=-.48;}
-    const candidate=targets.findIndex(([tx,ty])=>Math.hypot(tx-x,ty-y)<18);
-    if(candidate>=0 && candidate!==near){
-      markReached(candidate);if(!attached)offer(candidate);
-    }
-    near=candidate;burst=Math.max(0,burst-dt*1.1);
+    burst=Math.max(0,burst-dt*1.1);
     trail.push([x,y]);if(trail.length>25)trail.shift();
     paint();
     if(pressed.size || Math.hypot(vx,vy)>.8 || attached || burst || pulse)run();

@@ -38,7 +38,7 @@ const chapters = {
 
 function film(p, poster, files) {
   if (!files.has(p.slug)) return `<img class="scene-film" loading="lazy" decoding="async" src="${poster}" alt="">`;
-  return `<video class="scene-film" data-film="${gameplayFilm(p.slug)}" muted playsinline loop preload="none" poster="${poster}" aria-hidden="true"></video>`;
+  return `<video class="scene-film" data-film="${gameplayFilm(p.slug,'',true)}" muted playsinline loop preload="none" poster="${poster}" aria-hidden="true"></video>`;
 }
 
 function gameBoard() {
@@ -94,9 +94,9 @@ function scene(p, index, total, escape, getPoster, files) {
 function flight(projects, escape, getPoster) {
   const gates = projects.map(p => `<button class="flight-gate" type="button" data-route="projects/${p.slug}/" data-name="${escape(p.title)}" aria-pressed="false"><img loading="lazy" src="${getPoster(p,'')}" alt=""><span>${escape(p.title)}</span></button>`).join('');
   return `<dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
-    <header><div><h2 id="flight-title">Twin grapple</h2><p>Hook a project or two. Drag back on the field and let go to fling. Space releases both hooks. Tap the field or press F to fire. Arrows steer.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
-    <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" draggable="false" src="media/omar-dragon.webp" width="32" height="32" alt=""></div>
-    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release aria-keyshortcuts="Space R" disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1"><span>Open project ↗</span><small data-flight-target>Choose an anchor</small></a></div>
+    <header><div><h2 id="flight-title">Twin grapple</h2><p>Hook one or two projects. Tap the field or press F to fire and build tension. Drag back and let go to fling, or press Space to release both hooks. Arrows steer.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
+    <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" draggable="false" src="media/omar-dragon.webp" width="32" height="32" alt=""><label class="rig-tension">Tension <meter min="0" max="100" value="0"></meter><span data-tension-value aria-hidden="true">0%</span></label></div>
+    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release aria-keyshortcuts="Space R" disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1"><span>Nearest project ↗</span><small data-flight-target></small></a></div>
     <div class="rig-readout"><span role="status" data-flight-status>Choose your first anchor.</span><small data-flight-count>0 of ${projects.length} reached</small></div>
   </dialog>`;
 }
