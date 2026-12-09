@@ -2,20 +2,76 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omar Alhassan — Games &amp; interactive work</title><meta name="description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta name="theme-color" content="#111210">
 <link rel="canonical" href="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/"><meta property="og:type" content="website"><meta property="og:title" content="Omar Alhassan — Games &amp; interactive work"><meta property="og:description" content="Game developer in Copenhagen. A collection of playable games, movement prototypes, and experiments in how things feel."><meta property="og:image" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/media/arcade.jpg"><meta property="og:url" content="https://omar-alhassan-games.omaralhassan90-d2a.workers.dev/">
-<link rel="icon" type="image/webp" href="./media/omar-dragon.webp"><link rel="preload" href="./fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./style.css">
-<script type="module" src="./ui.js"></script></head><body>
+<link rel="icon" type="image/webp" href="./media/omar-dragon.webp"><link rel="preload" href="./fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./cinema.css">
+<script type="module" src="./ui.js"></script><script type="module" src="./cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="./" aria-label="Omar Alhassan home"><img class="brand-mark" src="./media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main"><a href="./#projects" aria-current="page">Projects</a><a href="./?view=play#projects">Play</a><a href="./about/">About</a></nav>
 <a class="git-link" href="https://github.com/omar2300">GitHub</a></div></header>
-<main id="main"><section class="hero" aria-labelledby="name">
-<div class="hero-art"><img data-scene-image="studio" src="media/arcade.jpg" alt="" fetchpriority="high"><img data-scene-image="scarab" src="media/scarab-day.webp" alt="" hidden><img data-scene-image="boss" src="media/movement-boss.webp" alt="" hidden></div>
-<div class="hero-shade"></div>
-<div class="wrap hero-inner"><div class="hero-text"><p class="eyebrow"><i></i> Game developer <span>/</span> Copenhagen, DK</p>
-<h1 id="name">Omar<br>Alhassan<span>.</span></h1>
-<p class="lead">I build games about movement, competition,<br class="wide-break"> and playing together.</p>
-<div class="hero-actions"><a class="primary" href="#projects">Explore my projects</a></div></div><div class="hero-scenes" role="group" aria-label="Choose cover image"><button class="scene" data-scene="studio" aria-pressed="true">Arcade</button><button class="scene" data-scene="scarab" aria-pressed="false">Scarab</button><button class="scene" data-scene="boss" aria-pressed="false">Movement FPS</button></div></div>
-</section><section class="archive wrap" id="projects" aria-labelledby="projects-title"><div class="archive-head"><h2 id="projects-title">Project archive<span>.</span></h2>
+<main id="main"><section class="experience" aria-labelledby="name">
+    <div class="experience-pin">
+      <div class="experience-image"></div><canvas class="light-field" aria-hidden="true"></canvas>
+      <div class="experience-wrap">
+        <div class="experience-copy">
+          <p class="eyebrow"><i></i> Game developer <span>/</span> Copenhagen</p>
+          <h1 id="name"><span class="name-line"><b>Omar</b></span><span class="name-line"><b>Alhassan<em>.</em></b></span></h1>
+          <p class="experience-intro">I build games about movement, competition,<br class="wide-break"> and playing together.</p>
+          <div class="hero-actions"><a class="primary" href="#projects">Explore my projects</a></div>
+        </div>
+        <div class="gallery-console" role="region" aria-label="Interactive project gallery" aria-roledescription="carousel">
+          <div class="gallery-space" tabindex="0" aria-label="Project gallery. Drag or use the left and right arrow keys.">
+            <div class="gallery-orbit"><div class="gallery-screen" data-screen data-title="Movement Shooter" data-format="Action FPS · Unity"
+      data-route="projects/movement-shooter/" data-accent="#ffaa55" aria-hidden="true"
+      style="--screen-accent:#ffaa55" data-front>
+      <img class="gallery-art" src="media/movement-shooter-still.webp" alt="" decoding="async" fetchpriority="high">
+      <span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="Scarab" data-format="Puzzle · Windows"
+      data-route="projects/scarab/" data-accent="#ffc16e" aria-hidden="true"
+      style="--screen-accent:#ffc16e" >
+      <img class="gallery-art" src="media/scarab-day.webp" alt="" decoding="async" loading="lazy">
+      <img class="gallery-beetle" src="media/scarab-beetle.webp" alt=""><span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="TikiTakaLoL" data-format="Online multiplayer · Browser"
+      data-route="projects/tikitakalol/" data-accent="#87d5c6" aria-hidden="true"
+      style="--screen-accent:#87d5c6" >
+      <img class="gallery-art" src="media/tikitakalol.jpg" alt="" decoding="async" loading="lazy">
+      <span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="Sonic Lost Runners" data-format="Endless runner · Browser"
+      data-route="projects/sonic-lost-runners/" data-accent="#7fa9ff" aria-hidden="true"
+      style="--screen-accent:#7fa9ff" >
+      <img class="gallery-art" src="https://img.itch.zone/aW1nLzE3MDM0Nzg1LnBuZw==/315x250%23c/vlta%2Ff.png" alt="" decoding="async" loading="lazy">
+      <span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="Vampire Survive Together" data-format="Co-op survival · Unity"
+      data-route="projects/vampire-survive-together/" data-accent="#f5a1aa" aria-hidden="true"
+      style="--screen-accent:#f5a1aa" >
+      <img class="gallery-art" src="media/coop.webp" alt="" decoding="async" loading="lazy">
+      <span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="Movement Simulation" data-format="Simulation · Unity"
+      data-route="projects/movement-simulation/" data-accent="#85c5ff" aria-hidden="true"
+      style="--screen-accent:#85c5ff" >
+      <img class="gallery-art" src="media/simulation.webp" alt="" decoding="async" loading="lazy">
+      <span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="ProxiLeague" data-format="Computer vision · Python"
+      data-route="projects/proxileague/" data-accent="#73e6b2" aria-hidden="true"
+      style="--screen-accent:#73e6b2" >
+      <img class="gallery-art" src="media/proxileague-detections.webp" alt="" decoding="async" loading="lazy">
+      <span class="screen-glass"></span>
+    </div><div class="gallery-screen" data-screen data-title="FeelLab" data-format="Driving physics · Unity"
+      data-route="projects/feellab/" data-accent="#d3a7ff" aria-hidden="true"
+      style="--screen-accent:#d3a7ff" >
+      <img class="gallery-art" src="media/feellab-still.webp" alt="" decoding="async" loading="lazy">
+      <span class="screen-glass"></span>
+    </div></div><a class="gallery-hit" tabindex="-1" aria-label="Explore Movement Shooter" href="projects/movement-shooter/"></a>
+          </div>
+          <div class="gallery-caption">
+            <div aria-live="polite" aria-atomic="true"><p class="gallery-format">Action FPS · Unity</p><a class="gallery-title" href="projects/movement-shooter/"><span>Movement Shooter</span><i aria-hidden="true">↗</i></a></div>
+            <div class="gallery-controls"><button type="button" data-step="-1" aria-label="Previous project">←</button><button type="button" data-step="1" aria-label="Next project">→</button></div>
+          </div>
+          <div class="gallery-track" aria-label="Select a project"><button type="button" class="gallery-dot" data-project-index="0" aria-label="Show Movement Shooter" aria-pressed="true"><span></span></button><button type="button" class="gallery-dot" data-project-index="1" aria-label="Show Scarab" aria-pressed="false"><span></span></button><button type="button" class="gallery-dot" data-project-index="2" aria-label="Show TikiTakaLoL" aria-pressed="false"><span></span></button><button type="button" class="gallery-dot" data-project-index="3" aria-label="Show Sonic Lost Runners" aria-pressed="false"><span></span></button><button type="button" class="gallery-dot" data-project-index="4" aria-label="Show Vampire Survive Together" aria-pressed="false"><span></span></button><button type="button" class="gallery-dot" data-project-index="5" aria-label="Show Movement Simulation" aria-pressed="false"><span></span></button><button type="button" class="gallery-dot" data-project-index="6" aria-label="Show ProxiLeague" aria-pressed="false"><span></span></button><button type="button" class="gallery-dot" data-project-index="7" aria-label="Show FeelLab" aria-pressed="false"><span></span></button></div>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#projects" aria-label="Scroll to the project archive"><span aria-hidden="true"></span>Project archive</a>
+    </div>
+  </section><section class="archive wrap" id="projects" aria-labelledby="projects-title"><div class="archive-head"><h2 id="projects-title">Project archive<span>.</span></h2>
   <div class="filters" aria-label="Filter projects"><button type="button" class="filter" data-filter="All" aria-pressed="true">All projects</button><button type="button" class="filter" data-filter="Games" aria-pressed="false">Games</button><button type="button" class="filter" data-filter="Experiments" aria-pressed="false">Experiments</button><button type="button" class="filter" data-filter="play" aria-pressed="false">Playable</button></div></div><p class="sr-only" aria-live="polite" id="filter-status"></p><div class="grid"><article class="card" data-category="Games" data-playable="true">
   <div class="card-image"><a href="projects/scarab/" aria-label="Explore Scarab"><div class="poster poster-scarab " style="--project:#ffc16e;view-transition-name:poster-scarab"><img class="poster-img" src="media/scarab-day.webp" alt="The warm paper-textured board from Scarab, with its original beetle artwork." loading="lazy" decoding="async"><img class="beetle" src="media/scarab-beetle.webp" alt="" decoding="async"></div></a><a class="quick-play" href="https://venelyx.itch.io/scarab" aria-label="Download on itch.io — Scarab"><span aria-hidden="true">↓</span> Download</a></div>
   <div class="card-copy"><div class="card-format">Puzzle · Windows</div><h3><a href="projects/scarab/">Scarab</a></h3><p>A puzzle played between the worlds of the living and the dead.</p></div></article><article class="card" data-category="Games" data-playable="true">

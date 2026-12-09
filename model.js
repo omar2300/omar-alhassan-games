@@ -25,28 +25,36 @@ export async function mountModel(canvas) {
       const [a,b,c]=points, u=b.map((v,i)=>v-a[i]), v=c.map((n,i)=>n-a[i]);
       const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
       const shade=.64+.34*Math.abs((n[0]*.32+n[1]*.83-n[2]*.43)/(Math.hypot(...n)||1));
-      const rgb=part.color.map(k=>Math.floor(255*Math.pow(k,.78)*shade));
-      faces.push({points,fill:'rgb('+rgb.join(',')+')'});
+      const gamma=canvas.dataset.subject==='boss'?.56:.78;
+      const rgb=part.color.map(k=>Math.floor(255*Math.pow(k,gamma)*shade));
+      faces.push({points,origin:part.matrix.slice(12,15),weak:part.material==='BossWeakspot',fill:'rgb('+rgb.join(',')+')'});
     }
   }
   if (!faces.length) throw Error('Empty model');
-  const center=low.map((n,i)=>(n+high[i])/2), slider=document.querySelector('#orbit');
-  const elevation=canvas.dataset.subject==='car'?.36:.49;
+  const center=low.map((n,i)=>(n+high[i])/2);
+  const exhibit=canvas.closest('.exhibit');
+  const slider=exhibit.querySelector('[data-rotation]');
+  const spread=exhibit.querySelector('[data-explode]');
+  const weak=exhibit.querySelector('[data-weak-points]');
+  const elevation=canvas.dataset.subject==='boss'?.18:canvas.dataset.subject==='car'?.36:.49;
   function draw() {
     const dpr=Math.min(window.devicePixelRatio || 1,2);
     const w=canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr)), h=canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
     const angle=Number(slider.value)*Math.PI/180, co=Math.cos(angle),si=Math.sin(angle);
+    const explosion=spread?Number(spread.value)/68:0;
+    const highlight=weak?.getAttribute('aria-pressed')==='true';
     const ce=Math.cos(elevation),se=Math.sin(elevation);
     let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
     const visible=faces.map(face=>{
       let depth=0;
       const coords=face.points.map(p=>{
-        const [x,y,z]=p.map((n,i)=>n-center[i]), along=x*si+z*co, px=x*co-z*si,py=-y*ce+along*se;
+        const [x,y,z]=p.map((n,i)=>n-center[i]+explosion*(face.origin[i]-center[i])), along=x*si+z*co, px=x*co-z*si,py=-y*ce+along*se;
         depth+=along*ce+y*se;
         xmin=Math.min(xmin,px);xmax=Math.max(xmax,px);ymin=Math.min(ymin,py);ymax=Math.max(ymax,py);
         return [px,py];
       });
-      return {coords,depth:depth/coords.length,fill:face.fill};
+      const fill=highlight ? (face.weak?'#ffd66c':'#484255') : face.fill;
+      return {coords,depth:depth/coords.length,fill};
     }).sort((a,b)=>a.depth-b.depth);
     const zoom=.81*Math.min(w/Math.max(.001,xmax-xmin),h/Math.max(.001,ymax-ymin));
     context.setTransform(zoom,0,0,zoom,w/2-(xmin+xmax)*zoom/2,h/2-(ymin+ymax)*zoom/2);
@@ -62,6 +70,8 @@ export async function mountModel(canvas) {
   canvas.addEventListener('pointermove',e=>{if(start){slider.value=((start.angle+(e.clientX-start.x)*.6)%360+360)%360;draw()}});
   for(const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,()=>{start=null});
   slider.addEventListener('input',draw);
+  spread?.addEventListener('input',draw);
+  weak?.addEventListener('click',()=>{weak.setAttribute('aria-pressed',String(weak.getAttribute('aria-pressed')!=='true'));draw()});
   new ResizeObserver(draw).observe(canvas);
   canvas.style.backgroundImage='none';
   draw();

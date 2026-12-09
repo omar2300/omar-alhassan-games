@@ -21,12 +21,6 @@ if (cards.length) {
   window.addEventListener('popstate', restore);
   restore();
 }
-const sceneButtons = [...document.querySelectorAll('[data-scene]')];
-function chooseScene(key) {
-  for (const button of sceneButtons) button.setAttribute('aria-pressed', String(button.dataset.scene === key));
-  for (const photo of document.querySelectorAll('[data-scene-image]')) photo.hidden = photo.dataset.sceneImage !== key;
-}
-for (const button of sceneButtons) button.addEventListener('click', () => chooseScene(button.dataset.scene));
 const trailer=document.querySelector('[data-scarab-video]');
 if(trailer)trailer.addEventListener('click',e=>{
   e.preventDefault();
@@ -43,7 +37,7 @@ for (const button of document.querySelectorAll('[data-answer]')) button.addEvent
   for (const choice of document.querySelectorAll('[data-answer]')) choice.setAttribute('aria-pressed', String(choice === button));
   document.querySelector('.sample-feedback').textContent = button.dataset.answer === 'true' ? 'Square claimed. Karma is an Ionian support.' : button.textContent + ' misses this square. Try another champion.';
 });
-const canvas = document.querySelector('canvas[data-model]');
+const canvases = document.querySelectorAll('canvas[data-model]');
 const reel=document.querySelector('.reel-dialog');
 if(reel && typeof reel.showModal==='function'){
   const player=reel.querySelector('video');
@@ -65,10 +59,13 @@ if(reel && typeof reel.showModal==='function'){
   reel.addEventListener('close',()=>{player.pause();player.removeAttribute('src');player.load()});
   reel.addEventListener('click',e=>{if(e.target===reel){const box=reel.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)reel.close();}});
 }
-if (canvas) import('./model.js').then(module => module.mountModel(canvas)).catch(() => {
-  const fallback = document.createElement('img');
-  fallback.alt = canvas.getAttribute('aria-label');
-  fallback.src = canvas.dataset.fallback;
-  canvas.replaceWith(fallback);
-  document.querySelector('#orbit').disabled = true;
-});
+for (const canvas of canvases) {
+  import('./model.js').then(module => module.mountModel(canvas)).catch(() => {
+    const fallback = document.createElement('img');
+    fallback.alt = canvas.getAttribute('aria-label');
+    fallback.src = canvas.dataset.fallback;
+    const section = canvas.closest('.exhibit');
+    canvas.replaceWith(fallback);
+    for (const control of section.querySelectorAll('input,button')) control.disabled = true;
+  });
+}
