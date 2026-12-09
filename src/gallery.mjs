@@ -1,5 +1,6 @@
 import { scarabPortrait, logoMark, gameplayFilm, coopArena } from './exhibits.mjs';
 import {voiceLab,levelLab} from './systems.mjs';
+import {renderDialog} from './render-study.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
@@ -29,6 +30,11 @@ const chapters = {
   proxileague: {
     title: ['ProxiLeague'], kind: 'tracking', note: 'I built proximity chat for League of Legends. You listen from Anivia. Drag Samira around the map and hear her voice move with her.',
     link: 'Inside the voice system'
+  },
+  'asuras-wrath': {
+    title: ['Asura’s', 'Wrath'], kind: 'recomp',
+    note: 'Xbox 360 code running natively on PC. I built a renderer for it, then checked the image against the original game one shot at a time.',
+    link: 'Inside the recomp'
   },
   'movement-simulation': {
     title: ['Movement', 'Simulation'], kind: 'ghost', note: 'I gave Unity’s AI assistant a game to build. You wake up in white space. With each iteration, another ghost helps you find the walls. Reach the goal and the whole course comes into view.',
@@ -61,6 +67,8 @@ function stageMedia(p, poster, files) {
       return '<img class="scene-film splash" loading="lazy" decoding="async" src="media/tikitakalol-gallery.webp" alt="">' + gameBoard();
     case 'proxileague':
       return voiceLab();
+    case 'asuras-wrath':
+      return '<picture class="recomp-portrait"><source media="(max-width:740px) and (orientation:portrait)" srcset="media/asura-portrait.webp"><img class="scene-film" src="media/asura-native.webp" width="1920" height="911" loading="lazy" decoding="async" alt=""></picture>';
     case 'movement-simulation':
       return levelLab();
     case 'vampire-survive-together':
@@ -73,7 +81,9 @@ function stageMedia(p, poster, files) {
 function scene(p, index, total, escape, getPoster, files) {
   const item=chapters[p.slug], number=String(index+1).padStart(2,'0');
   const route='projects/'+p.slug+'/';
-  const action=p.action ? `<a class="scene-action" href="${escape(p.action[1])}">${escape(p.action[0])}<i aria-hidden="true">↗</i></a>` : '';
+  const action=p.slug==='asuras-wrath'
+    ? `<a class="scene-action" data-open-comparison href="${route}#comparison">Compare the renders<i aria-hidden="true">↔</i></a>`
+    : p.action ? `<a class="scene-action" href="${escape(p.action[1])}">${escape(p.action[0])}<i aria-hidden="true">↗</i></a>` : '';
   const focus=p.slug==='movement-shooter' ? '<a class="minor-link" data-flight-open href="projects/movement-shooter/#boss">Try the twin grapple<i aria-hidden="true">↗</i></a>' : '';
   const coop=p.slug==='vampire-survive-together';
   const lab=item.kind==='tracking'||item.kind==='ghost';
@@ -102,7 +112,7 @@ function flight(projects, escape, thumbnail) {
 
 export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
   const files=new Set(filmProjects.map(p=>p.slug));
-  const thumbnail=p=>p.slug==='tikitakalol' ? 'media/tikitakalol-crest.webp' : getPoster(p,'');
+  const thumbnail=p=>p.slug==='tikitakalol' ? 'media/tikitakalol-crest.webp' : p.slug==='asuras-wrath' ? 'media/asura-portrait.webp' : getPoster(p,'');
   const crest=['movement-shooter','scarab','tikitakalol','feellab'].map(slug=>{
     const poster=thumbnail(projects.find(p=>p.slug===slug));
     return `<img src="${poster}" alt="" decoding="async" width="360" height="360">`;
@@ -130,6 +140,7 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
       ${projects.map((p,i)=>scene(p,i,projects.length,escape,getPoster,files)).join('')}
     </section>
     ${flight(projects,escape,thumbnail)}
+    ${renderDialog()}
     <aside class="afterword"><div class="afterword-inner">
       <img loading="lazy" class="cabinet-photo" src="media/galaxy-cabinet.webp" alt="The GALAXY arcade cabinet my team built.">
       <div><p class="byline">Before university</p><h2>Behind<br>the games</h2>

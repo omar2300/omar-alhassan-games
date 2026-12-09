@@ -66,6 +66,21 @@ export const projects = [
     ]
   },
   {
+    slug: 'asuras-wrath', title: 'Asura’s Wrath', category: 'Game engineering', format: 'Xbox 360 to PC · Recompilation',
+    color: '#ffc38b', cover: 'asura-native.webp', alt: 'Asura with his arms folded against a starfield, captured in the native PC renderer.', art: 'recomp',
+    summary: 'The Xbox 360 game recompiled for PC, with a native renderer, higher frame rates and remappable keyboard and mouse controls.',
+    role: 'Native renderer, frame timing and PC controls', tools: 'C++ / ReXGlue / DirectX 12 / Vulkan', context: 'Independent fan port',
+    action: ['Windows release', 'https://github.com/omar2300/asuras-wrath-pc/releases/latest'],
+    extra: ['Linux test build ↗', 'https://github.com/omar2300/asuras-wrath-pc/releases/tag/linux-test-2026.11.08.2131'],
+    intro: 'I started with Paulo Ubirajara’s Asura’s Wrath recompilation and ReXGlue. At build time, the recompiler translates the original Xbox 360 PowerPC executable into C++. The compiled game logic runs natively on PC. My work started with what happens next, when that code asks the GPU to draw a frame.',
+    sections: [
+      ['Drawing the frame', 'I intercept the game’s Xbox Direct3D calls, translate its shaders and draw the scene through DirectX 12 or Vulkan. That gives the port control over rendering resolution, supersampling and shadow detail. I used captures from the game to check that changes to the renderer still respected the lighting and focus of each shot.'],
+      ['Playing above 30 FPS', 'An uncapped frame rate also changes how often the game checks its inputs. One button-mashing sequence drained progress faster at 60 FPS. Fixing its timing lets the fight keep its original rhythm as the renderer draws more frames.'],
+      ['Keyboard, mouse and controller', 'You can rebind the keyboard and mouse controls. The game shows the matching prompts during play, including quick-time events, and switches prompts when you pick up a controller.'],
+      ['Windows and Linux', 'The Windows release offers DirectX 12 and Vulkan. There is also a native x86-64 Linux test build that uses Vulkan. Both install from your own Xbox 360 copy of the game.']
+    ]
+  },
+  {
     slug: 'proxileague', title: 'ProxiLeague', category: 'Experiments', format: 'Spatial voice · Computer vision',
     color: '#73e6b2', cover: 'proxileague-detections.webp', alt: 'Four real validation frames with champion detections from the ProxiLeague minimap model.', art: 'proxi',
     summary: 'Proximity chat for League of Legends, built around the minimap each player can already see.',

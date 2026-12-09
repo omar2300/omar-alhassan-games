@@ -8,8 +8,8 @@ export function mountGrapple(dialog) {
   const targetName=destination.querySelector('[data-flight-target]');
   const meter=board.querySelector('meter'),loadLabel=board.querySelector('[data-tension-value]');
   const status=dialog.querySelector('[data-flight-status]'), tally=dialog.querySelector('[data-flight-count]');
-  const desktop=[[.13,.22],[.36,.18],[.62,.17],[.85,.26],[.81,.69],[.57,.76],[.24,.74],[.42,.45]];
-  const mobile=[[.16,.16],[.48,.13],[.82,.21],[.70,.47],[.85,.76],[.51,.80],[.19,.74],[.24,.45]];
+  const desktop=[[.13,.22],[.36,.18],[.62,.17],[.85,.26],[.81,.69],[.57,.76],[.66,.47],[.24,.74],[.42,.45]];
+  const mobile=[[.16,.16],[.48,.13],[.82,.21],[.78,.47],[.85,.76],[.51,.80],[.50,.39],[.19,.74],[.21,.46]];
   const colors=['#dda0ff','#ffd072'], labels=['Left','Right'];
   const hooks=[null,null], pressed=new Set(), visited=new Set(), trail=[];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');

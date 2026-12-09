@@ -7,6 +7,7 @@ import { projects, gameURL, github } from './projects.mjs';
 import { aboutBody, retrospectiveURL } from './about.mjs';
 import { gallery } from './gallery.mjs';
 import {voiceLab,levelLab,detectorStudy} from './systems.mjs';
+import {renderStudy} from './render-study.mjs';
 const checkout = fileURLToPath(new URL('../',import.meta.url));
 const dist = existsSync(path.join(checkout,'media')) ? checkout : path.join(checkout,'dist');
 const origin = (process.env.PORTFOLIO_URL || 'https://omar-alhassan-games.omaralhassan90-d2a.workers.dev').replace(/\/$/,'');
@@ -20,12 +21,14 @@ const section = (name, body) => '<section class="story-section"><h2>' + name + '
 function frame({title, description, prefix, route, active, body, shareImage='arcade.jpg'}) {
   const labCase=route==='projects/proxileague/'||route==='projects/movement-simulation/';
   const coopCase=route==='projects/vampire-survive-together/';
+  const renderAssets=route===''||route==='projects/asuras-wrath/'
+    ? `<link rel="stylesheet" href="${prefix}render-study.css"><script type="module" src="${prefix}render-study.js"></script>` : '';
   const nav = (label, href, key) => '<a href="'+href+'"'+(key===active?' aria-current="page"':'')+'>'+label+'</a>';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#301347">
 <link rel="canonical" href="${origin}/${route}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${origin}/media/${shareImage}"><meta property="og:url" content="${origin}/${route}">
-<link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">
+<link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">${renderAssets}
 <link rel="stylesheet" href="${prefix}exhibits.css">${route===''||coopCase?`<link rel="stylesheet" href="${prefix}coop.css">`:''}${coopCase?`<script type="module" src="${prefix}juggle.js"></script>`:''}${labCase||route===''?`<link rel="stylesheet" href="${prefix}systems.css">`:''}${labCase?`<script type="module" src="${prefix}systems.js"></script>`:''}<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="${prefix}" aria-label="Omar Alhassan home"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
@@ -51,7 +54,7 @@ function write(route, html) {
   mkdirSync(folder,{recursive:true});
   writeFileSync(path.join(folder,'index.html'),html);
 }
-const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','proxileague','movement-simulation'];
+const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','asuras-wrath','proxileague','movement-simulation'];
 const sequence = sequenceOrder.map(slug => projects.find(project => project.slug === slug));
 const filmProjects=sequence.filter(p=>imageExists(p.slug+'.mp4'));
 function portraitClip(slug,prefix='') {
@@ -138,9 +141,10 @@ for(const p of projects) {
   const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="Three recorded countersteers, comparing the steering input with the rate the car turns"></a><p class="caption">Read each example from the bottom up. The stick input is below. Above it, the three traces show how quickly the nose changes direction after the driver countersteers.</p></section>' : '';
   const clip = gameplayExhibit(p);
   const isVoice=p.slug==='proxileague',isLevel=p.slug==='movement-simulation';
-  const heroArt=isVoice?voiceLab('../../'):isLevel?levelLab('../../'):p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero');
+  const isRecomp=p.slug==='asuras-wrath';
+  const heroArt=isRecomp?renderStudy('../../'):isVoice?voiceLab('../../'):isLevel?levelLab('../../'):p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero');
   const heroCaption=isVoice?'You listen from Anivia, facing the top of the map. Turn on Test sound and move Samira around her. Stack the portraits to hear how her last known position keeps her in the conversation.':isLevel?'A sonar pulse outlines the wall you hit. The second ghost adds a checkered trail along the wall. By the third iteration, LiDAR can pick out surfaces ahead of you. Race the ghosts to see all six simulated runs together on my Unity level.':'';
-  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${headerAction}</header><div class="detail-art${isVoice?' voice-detail':isLevel?' level-detail':''}">${heroArt}</div>${heroCaption?`<p class="field-caption">${escape(heroCaption)}</p>`:''}
+  const story=`<article class="detail${isRecomp?' recomp-case':''}" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${headerAction}</header><div class="detail-art${isVoice?' voice-detail':isLevel?' level-detail':isRecomp?' render-detail':''}">${heroArt}</div>${heroCaption?`<p class="field-caption">${escape(heroCaption)}</p>`:''}
   <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${p.sections.slice(1).map(([name,body])=>section(escape(name),escape(body))).join('')}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;
   write(locationFor(p),frame({title:p.title+' — Omar Alhassan',description:p.summary,prefix:'../../',route:locationFor(p),active:'projects',body:story,shareImage:imageExists(p.cover)?p.cover:'arcade.jpg'}));
 }
@@ -148,5 +152,6 @@ write('about/',frame({title:'About – Omar Alhassan',description:'Explore Omar�
 write('credits/',frame({title:'Credits — Omar Alhassan',description:'Project and photography credits.',route:'credits/',prefix:'../',active:'',body:`<div class="wrap editorial"><p class="eyebrow"><i></i> Portfolio</p><h1>Credits<span>.</span></h1><div class="credit-list">
 <p><b>Dragon mark and early project archive</b><a href="${retrospectiveURL}">Omar Alhassan on Almost Pro Gamer</a></p>
 <p><b>Homepage arcade photograph</b><a href="https://unsplash.com/photos/m3hn2Kn5Bns">Carl Raw on Unsplash</a></p>
+<p><b>Asura’s Wrath</b>Original game by CyberConnect2 and Capcom. Omar’s PC port builds on <a href="https://github.com/PauloUbirajara/asuras-wrath-recomp">Paulo Ubirajara’s recompilation</a> and <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>. PC captures are from the port. The garden comparison includes a frame from <a href="https://www.youtube.com/watch?v=zobFYGkU9F0&amp;t=177s">Episode 2 on Xbox 360</a>.</p>
 <p><b>Scarab</b><a href="https://venelyx.itch.io/scarab">The 2019 Scarab jam team</a></p><p><b>Sonic Lost Runners</b>Code by Omar Alhassan. Sonic characters and assets belong to Sega.</p><p><b>TikiTakaLoL and ProxiLeague</b>Fan projects. League of Legends, its characters and game artwork belong to Riot Games.</p><p><b>Unity project exhibits</b>Project visuals, model geometry and validation output from the original projects.</p><p><b>Typography</b><a href="../fonts/OFL.txt">Barlow Condensed · SIL Open Font License</a></p></div></div>`}));
 writeFileSync(path.join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','about/',...projects.map(locationFor)].map(s=>'<url><loc>'+origin+'/'+s+'</loc></url>').join('')+'</urlset>');
