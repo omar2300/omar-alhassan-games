@@ -1,4 +1,4 @@
-import { logoMark, logoButton } from './exhibits.mjs';
+import { logoMark } from './exhibits.mjs';
 
 export const blogURL = 'https://www.tumblr.com/almost-pro-gamer';
 export const retrospectiveURL = blogURL + '/742291732404781056/what-iv-been-doing';
@@ -16,7 +16,6 @@ export const aboutBody = `
       <figcaption>
         <h2>Omar the Dragon</h2>
         <p>The name stuck after a Tekken 7 tournament. I drew the dragon into the O in my name and animated the mark in After Effects.</p>
-        ${logoButton('../')}
       </figcaption>
     </figure>
   </header>

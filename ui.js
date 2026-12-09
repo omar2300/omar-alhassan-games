@@ -44,6 +44,7 @@ if(dualPlayer){
 const reel=document.querySelector('.reel-dialog');
 if(reel && typeof reel.showModal==='function'){
   const player=reel.querySelector('video');
+  const launcher=document.querySelector('[data-open-reel]');
   const tracks=[...reel.querySelectorAll('[data-clip]')];
   let selected=0;
   function playTrack(index){
@@ -56,11 +57,15 @@ if(reel && typeof reel.showModal==='function'){
     player.src=portrait || track.dataset.clip;
     player.play().catch(()=>{});
   }
-  document.querySelector('[data-open-reel]').addEventListener('click',e=>{e.preventDefault();reel.showModal();playTrack(0)});
+  launcher.addEventListener('click',e=>{e.preventDefault();reel.showModal();playTrack(0)});
   tracks.forEach((t,i)=>t.addEventListener('click',()=>playTrack(i)));
-  player.addEventListener('ended',()=>{if(selected+1<tracks.length)playTrack(selected+1)});
+  player.addEventListener('ended',()=>{if(reel.open && player.ended && selected+1<tracks.length)playTrack(selected+1)});
   reel.querySelector('.reel-close').addEventListener('click',()=>reel.close());
-  reel.addEventListener('close',()=>{player.pause();player.removeAttribute('src');player.load()});
+  reel.addEventListener('close',()=>{
+    if(reel.open)return;
+    player.pause();player.removeAttribute('src');player.load();
+    launcher.focus({preventScroll:true});
+  });
   reel.addEventListener('click',e=>{if(e.target===reel){const box=reel.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)reel.close();}});
 }
 for (const canvas of canvases) {

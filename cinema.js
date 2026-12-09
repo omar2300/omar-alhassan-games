@@ -38,19 +38,6 @@ async function fetchClip(url){
 
 function mountClipCues(cues) {
   const video=cues.parentElement.querySelector('video');
-  const cuts=[...cues.querySelectorAll('[data-cut]')];
-  if(cuts.length){
-    let active=0;
-    function playCut(index){
-      active=index;
-      cuts.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-      video.src=cuts[index].dataset.cut;
-      video.play().catch(()=>{});
-    }
-    cuts.forEach((b,i)=>b.addEventListener('click',()=>playCut(i)));
-    video.addEventListener('ended',()=>{if(active+1<cuts.length)playCut(active+1);});
-    cues.hidden=false;return;
-  }
   const sources=[...video.querySelectorAll('source')];
   let buffer=null,blobURL=null,request=0;
   async function loadBuffer(url){
@@ -91,17 +78,16 @@ function mountClipCues(cues) {
 
 function mountIdent(ident) {
   const control = ident.querySelector('[data-logo-play]');
-  const label = control.querySelector('span');
-  const drawing = ident.querySelector('[data-lightning]');
-  const art = drawing?.querySelector('.ident-art');
+  const art = control?.querySelector('.ident-art');
   if (!art?.animate || !HTMLImageElement.prototype.decode || !URL.createObjectURL) return;
+  control.setAttribute('role', 'button');
 
   let clip, bolts, objectURL;
   let request = 0, playing = false, played = false, useFilm = false;
   let animations = [];
 
   function load() {
-    clip ??= fetchClip(drawing.dataset.lightning).catch(error => {
+    clip ??= fetchClip(control.dataset.lightning).catch(error => {
       clip = null;
       throw error;
     });
@@ -122,7 +108,7 @@ function mountIdent(ident) {
     objectURL = null;
     ident.removeAttribute('data-playing');
     control.removeAttribute('aria-busy');
-    label.textContent = useFilm ? 'Open logo film' : played ? 'Replay logo animation' : 'Play logo animation';
+    control.setAttribute('aria-label', useFilm ? 'Open dragon logo film' : played ? 'Replay dragon logo animation' : "Play Omar's dragon logo animation");
   }
 
   function warm() {
@@ -130,6 +116,11 @@ function mountIdent(ident) {
   }
   control.addEventListener('pointerenter', warm, {once:true});
   control.addEventListener('focus', warm, {once:true});
+  control.addEventListener('keydown', event => {
+    if (useFilm || event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) control.click();
+  });
   control.addEventListener('click', async event => {
     if (useFilm || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -138,7 +129,7 @@ function mountIdent(ident) {
     playing = true;
     ident.setAttribute('data-playing', '');
     control.setAttribute('aria-busy', 'true');
-    label.textContent = 'Stop animation';
+    control.setAttribute('aria-label', 'Stop dragon logo animation');
     try {
       const source = await load();
       if (attempt !== request) return;
@@ -151,7 +142,7 @@ function mountIdent(ident) {
       bolts.src = objectURL;
       await bolts.decode();
       if (attempt !== request) return;
-      drawing.prepend(bolts);
+      control.prepend(bolts);
       control.removeAttribute('aria-busy');
       played = true;
       // 113 original lightning frames at 30 ms each. All coloured artwork comes from the HD image.
@@ -167,6 +158,7 @@ function mountIdent(ident) {
     } catch {
       if (attempt !== request) return;
       useFilm = true;
+      control.removeAttribute('role');
       stop();
       location.assign(control.href);
     }

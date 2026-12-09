@@ -5,7 +5,7 @@ const dust = [
 ];
 
 export function gameplayFilm(slug,prefix='',preview=false) {
-  if(slug==='movement-shooter')return `${prefix}media/movement-shooter.mp4?cut=3`;
+  if(slug==='movement-shooter')return prefix+(preview?'media/movement-shooter.mp4?cut=3':'media/movement-shooter-reel.mp4');
   if(!preview)return `${prefix}media/${slug}-hd.mp4`;
   const cut=slug==='vampire-survive-together'?'?cut=2':'';
   return `${prefix}media/${slug}.mp4${cut}`;
@@ -46,12 +46,8 @@ export function scarabExhibit(prefix) {
 }
 
 export function logoMark(prefix, opening = false) {
-  const alt = opening ? '' : "Omar's purple dragon curled into a gold letter O";
-  return `<div class="ident-mark${opening ? ' opening-crest' : ''}" data-lightning="${prefix}media/dragon-bolts.webp">
-    <img class="ident-art" src="${prefix}media/omar-dragon-hd.webp" width="810" height="810" alt="${alt}"${opening ? ' fetchpriority="high"' : ''}>
-  </div>`;
-}
-
-export function logoButton(prefix) {
-  return `<a class="ident-control" data-logo-play href="${prefix}media/dragon-ident.mp4?cut=lightning"><i aria-hidden="true"></i><span>Play logo animation</span></a>`;
+  return `<a class="ident-mark${opening ? ' opening-crest' : ''}" data-logo-play data-lightning="${prefix}media/dragon-bolts.webp"
+      href="${prefix}media/dragon-ident.mp4?cut=lightning" aria-label="Play Omar's dragon logo animation">
+    <img class="ident-art" src="${prefix}media/omar-dragon-hd.webp" width="810" height="810" alt=""${opening ? ' fetchpriority="high"' : ''}>
+  </a>`;
 }

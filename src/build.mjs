@@ -50,7 +50,9 @@ function write(route, html) {
   mkdirSync(folder,{recursive:true});
   writeFileSync(path.join(folder,'index.html'),html);
 }
-const filmProjects=projects.filter(p=>imageExists(p.slug+'.mp4'));
+const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','proxileague','movement-simulation'];
+const sequence = sequenceOrder.map(slug => projects.find(project => project.slug === slug));
+const filmProjects=sequence.filter(p=>imageExists(p.slug+'.mp4'));
 function portraitClip(slug,prefix='') {
   if(slug!=='vampire-survive-together')return '';
   return ` data-portrait-clip="${gameplayFilm('vampire-duo-portrait',prefix)}" data-portrait-poster="${prefix}media/vampire-duo-portrait.webp"`;
@@ -61,21 +63,16 @@ function filmPoster(project, prefix) {
   return project.cover.startsWith('https://') ? project.cover : prefix + 'media/' + project.cover;
 }
 const clipDescriptions = {
-  'movement-shooter': 'Watch the hook lines pull me between the towers, then follow the target below me as I fire in midair. The second clip follows a weapon switch on the move.',
+  'movement-shooter': 'I grapple between the towers, fire at a target below me, then switch weapons on the move.',
   'feellab': 'The red test car slides around a left-hand bend, straightens up, then drifts into the next turn.',
   'vampire-survive-together': 'Follow the tether from either player’s camera. In the last exchange, individual hits appear in red while the white damage total climbs past 1,000.',
   'sonic-lost-runners': 'Sonic jumps between walls and races past the red obstacles above the islands.'
 };
 const reelLink=filmProjects.length?`<a class="reel-link" data-open-reel href="${locationFor(filmProjects[0])}#gameplay"><span class="reel-play-icon" aria-hidden="true"></span>Watch highlights</a>`:'';
-function clipsFor(p,prefix='') {
-  const first={label:p.title,src:gameplayFilm(p.slug,prefix)};
-  if(p.slug!=='movement-shooter')return [first];
-  return [{...first,label:'Movement Shooter · Grapple run'},{label:'Movement Shooter · Weapon switch',src:prefix+'media/movement-shooter-switch.mp4'}];
-}
-const reelTracks=filmProjects.flatMap(p=>clipsFor(p).map(clip=>({...clip,project:p})));
-const reel=filmProjects.length?`<dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="${filmPoster(filmProjects[0],'')}"></video><div class="reel-track" role="group" aria-label="Choose a project clip">${reelTracks.map((clip,i)=>`<button data-clip="${clip.src}"${portraitClip(clip.project.slug)} data-poster="${filmPoster(clip.project,'')}" aria-pressed="${i===0}">${escape(clip.label)}</button>`).join('')}</div></dialog>`:'';
-const sequenceOrder = ['movement-shooter','scarab','tikitakalol','feellab','vampire-survive-together','sonic-lost-runners','proxileague','movement-simulation'];
-const sequence = sequenceOrder.map(slug => projects.find(project => project.slug === slug));
+const reelTracks=filmProjects.map((p,i)=>
+  `<button type="button" data-clip="${gameplayFilm(p.slug)}"${portraitClip(p.slug)} data-poster="${filmPoster(p,'')}" aria-pressed="${i===0}">${escape(p.title)}</button>`
+).join('');
+const reel=filmProjects.length?`<dialog class="reel-dialog" aria-labelledby="reel-title"><header><h2 id="reel-title">Gameplay highlights</h2><button class="reel-close" type="button" aria-label="Close highlights">×</button></header><video playsinline controls muted preload="none" poster="${filmPoster(filmProjects[0],'')}"></video><div class="reel-track" role="group" aria-label="Choose a project">${reelTracks}</div></dialog>`:'';
 const homeBody = gallery(sequence, escape, filmPoster, filmProjects, reelLink) + reel;
 write('',frame({title: homeTitle, description: homeIntro, prefix:'./', route:'', active:'projects', body:homeBody}));
 
@@ -108,10 +105,7 @@ function gameplayExhibit(project) {
     </video>`;
   }
   let cues='';
-  if(hasVideo && name==='movement-shooter'){
-    const buttons=clipsFor(project,'../../').map((clip,i)=>`<button type="button" data-cut="${clip.src}" aria-pressed="${i===0}">${i?'Weapon switch':'Grapple run'}</button>`);
-    cues=`<div class="film-cues" aria-label="Choose a shooter clip" role="group" hidden>${buttons.join('')}</div><noscript><a href="../../media/movement-shooter-switch.mp4">Watch the weapon switch</a></noscript>`;
-  }else if(hasVideo && name==='vampire-survive-together'){
+  if(hasVideo && name==='vampire-survive-together'){
     cues=`<div class="film-cues" aria-label="Jump to a gameplay moment" role="group" hidden><button type="button" data-film-cue="${coopCues.tether}">Player tether</button><button type="button" data-film-cue="${coopCues.damage}">Damage numbers</button></div>`;
   }
   return `<section class="exhibit" id="gameplay"><h2>${title}</h2>${picture}${cues}<p class="caption">${escape(caption || project.summary)}</p></section>`;

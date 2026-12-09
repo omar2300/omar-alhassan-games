@@ -1,4 +1,4 @@
-import { scarabPortrait, logoMark, logoButton, gameplayFilm, coopArena } from './exhibits.mjs';
+import { scarabPortrait, logoMark, gameplayFilm, coopArena } from './exhibits.mjs';
 import {voiceLab,levelLab} from './systems.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
@@ -113,7 +113,7 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
       <div class="arcade-wall" aria-hidden="true"></div><canvas class="prologue-light" aria-hidden="true"></canvas>
       <div class="crest-stage" data-ident><div class="crest-orbit" aria-hidden="true"></div>
       <div class="crest-reel" aria-hidden="true">${crest}</div>
-      ${logoMark('',true)}${logoButton('')}</div>
+      ${logoMark('',true)}</div>
       <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
       <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
       <p class="prologue-intro">I make games about momentum, competition<br class="wide-break"> and playing together.</p>
