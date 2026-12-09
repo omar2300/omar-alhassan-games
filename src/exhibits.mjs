@@ -13,6 +13,23 @@ export function gameplayFilm(slug,prefix='',preview=false) {
 
 export const coopCues = {tether:7.4, damage:19.03};
 
+export function juggleExhibit(prefix) {
+  const receiver=n=>`<span class="juggle-receiver receiver-${n}"><img src="${prefix}media/coop.webp" loading="lazy" alt=""><b>P${n}</b></span>`;
+  return `<section class="exhibit juggle-exhibit" id="juggle" aria-labelledby="juggle-title">
+    <h2 id="juggle-title">Juggle Ball</h2>
+    <p>Every clean return sends the ball back 20% faster and adds 50 damage to its burst. Miss and the ball slows down and loses two damage tiers.</p>
+    <div class="juggle-game" data-juggle hidden>
+      <div class="juggle-score"><dl><div><dt>Ball speed</dt><dd data-juggle-speed>1.0×</dd></div><div><dt>Burst damage</dt><dd data-juggle-damage>50</dd></div></dl><button type="button" class="juggle-pause" disabled>Pause</button></div>
+      <button type="button" class="juggle-pad" data-target="2" aria-label="Serve the juggle ball" aria-describedby="juggle-help">
+        <span class="juggle-stage" aria-hidden="true">${receiver(1)}${receiver(2)}<span class="juggle-flight"><i></i></span></span>
+        <span class="juggle-cue" aria-hidden="true">Serve the ball</span>
+      </button>
+      <p class="juggle-help" id="juggle-help">You play both ends. Tap the court or press Space when the ball reaches the lit player.</p>
+      <p class="juggle-call" role="status" aria-live="polite"></p>
+    </div>
+  </section>`;
+}
+
 export function coopArena(poster,recording) {
   const view=(slot,label)=>`<figure class="camera-view view-${slot}"><figcaption>${label}</figcaption><div class="camera-picture"><canvas width="648" height="426"></canvas></div></figure>`;
   return `<div class="range-ground"></div>

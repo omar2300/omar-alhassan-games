@@ -33,6 +33,11 @@ export function mountSequence(opening) {
   const hiddenByDialog=()=>Boolean(document.querySelector('dialog[open]'));
   const coopNode=sequence.querySelector('.chapter-twins');
   const coop=mountCoop(coopNode,schedule);
+  const finale=chapters.at(-1);
+  // Finish the race while the entire last frame is still pinned, then hold the result.
+  function finaleProgress(top) {
+    return clamp((top-finale.start)/Math.max(1,(finale.height-finale.frameHeight)*.82));
+  }
 
   function drawLight(now) {
     lightFrame=0;
@@ -120,7 +125,8 @@ export function mountSequence(opening) {
       const focused=available && start<=focus && focus<end;
       node.toggleAttribute('data-pinned',on && visible);
       if(!visible && !chapter.demoActive)continue;
-      const run=on?clamp((top-start+height*.12)/Math.max(1,height*.82)):.82;
+      const progress=chapter===finale?finaleProgress(top):clamp((top-start+height*.12)/Math.max(1,height*.82));
+      const run=on?progress:.82;
       const hold=clamp((run-.22)/.46);
       if(!scrollTimelines && visible && chapter.fallbackStep!==Math.round(run*60)) {
         chapter.fallbackStep=Math.round(run*60);
@@ -187,7 +193,7 @@ export function mountSequence(opening) {
       chapter.node.toggleAttribute('data-pinned',on && inFrame);
       if(chapter.node===coopNode || chapter.labRoot) {
         const focused=focus>=chapter.start && focus<end && !document.hidden && !hiddenByDialog();
-        const progress=clamp((worldY-chapter.start)/Math.max(1,end-span*.74-chapter.start));
+        const progress=chapter===finale?finaleProgress(worldY):clamp((worldY-chapter.start)/Math.max(1,end-span*.74-chapter.start));
         if(chapter.node===coopNode)coop.update(focused,on,progress);
         else {
           if(inFrame && !chapter.lab)chapter.lab=mountLab(chapter.labRoot);
@@ -196,9 +202,9 @@ export function mountSequence(opening) {
       }
       if(!inFrame && (chapter.start>y+vh+80 || end<y-80)) continue;
       const entry=on?clamp((chapter.start-worldY)/Math.max(1,span)):0;
-      const exit=on?clamp((worldY-end+span)/Math.max(1,span)):0;
+      const exit=on && chapter!==finale?clamp((worldY-end+span)/Math.max(1,span)):0;
       const run=on?clamp((worldY-chapter.start)/Math.max(1,end-span*.74-chapter.start)):.82;
-      if(on && inFrame) chapter.node.style.setProperty('--pin',((i===0?y:worldY)-chapter.start).toFixed(1)+'px');
+      if(on && inFrame && chapter!==finale) chapter.node.style.setProperty('--pin',((i===0?y:worldY)-chapter.start).toFixed(1)+'px');
       chapter.node.style.setProperty('--entry',entry.toFixed(4));
       chapter.node.style.setProperty('--run',run.toFixed(4));
       chapter.node.style.setProperty('--away',exit.toFixed(4));

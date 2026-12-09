@@ -130,7 +130,8 @@ html:has(.prologue) { overflow-anchor:none; }
 .touch-showcase .staged .chapter-nav { opacity:1; }
 .touch-showcase .staged .chapter { height:calc(var(--screen) + 126svh); min-height:0; }
 .touch-showcase .staged .chapter + .chapter { margin-top:calc(0px - var(--screen)); }
-.touch-showcase .staged .chapter:last-child { height:calc(var(--screen) + 68svh); }
+.sequence.staged .chapter:last-child { height:calc(var(--screen) + 146svh); }
+.staged .chapter:last-child .chapter-frame { position:sticky; top:var(--nav-h); transform:none; }
 .touch-showcase .staged .chapter .chapter-frame {
   position:sticky; top:var(--nav-h); height:var(--screen); min-height:0;
   transform:none; opacity:1; clip-path:none; pointer-events:auto;

@@ -231,7 +231,7 @@ body>footer { position:relative; }
 .staged .board-demo { scale:calc(1 + var(--away)*.38); }
 .staged .chapter-drift .cutaway { rotate:calc(var(--away)*-7deg); }
 .afterword { position:relative; z-index:1; }
-.afterword::before { content:""; position:absolute; left:0; right:0; top:-23px; height:24px; background:#3e2943; clip-path:polygon(0 100%,100% 0,100% 100%); }
+.afterword::before { content:""; position:absolute; left:0; right:0; top:0; height:8px; background:#5a3d59; clip-path:polygon(0 0,100% 0,100% 100%); }
 .sequence#projects { scroll-margin-top:calc(-1 * var(--nav-h)); }
 .play-shortcuts { scroll-margin-top:0; }
 @view-transition { navigation:auto; }

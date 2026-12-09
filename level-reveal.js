@@ -11,17 +11,18 @@ const unit = a => a.map(n=>n/(Math.hypot(...a)||1));
 const right=[.76,0,-.65], down=[.35,-.84,.41], eye=unit(cross(down,right));
 const light=unit([-.38,1,.54]), pivot=[0,1.6,-12];
 export const duration=17.8;
-export const replayStart=10.5/duration;
+const pullBackAt=4.55,assemblyAt=6,sweepAt=9,spectatorAt=10.5;
+export const replayStart=spectatorAt/duration;
 const ground=[[-7,0,5],[7,0,5],[7,0,-29],[-7,0,-29]];
 const iterations=[
   {start:0,count:1,from:.86,rate:.68,look:[-3.1,1.25,-5.7],zoom:2.55,senses:'Sonar'},
   {start:1.2,count:2,from:1.38,rate:.56,look:[-1.85,1.25,-7.1],zoom:2.55,senses:'Sonar + Trail'},
   {start:2.55,count:3,from:1.02,rate:.45,look:[-.1,1.35,-7.6],zoom:2.05,senses:'Sonar + Trail + LiDAR'}
 ];
-const pullBackAt=4.55,assemblyAt=6;
 const iterationAt=t=>t<iterations[1].start?iterations[0]:t<iterations[2].start?iterations[1]:iterations[2];
 const runTime=(shot,t)=>shot.from+(t-shot.start)*shot.rate;
-export const nightLevel=progress=>ease((progress*duration-iterations[2].start)/.65);
+// The scan brings the room into spectator lighting as the finished course appears.
+export const nightLevel=progress=>ease((progress*duration-sweepAt)/(spectatorAt+2-sweepAt));
 
 export function phaseName(progress) {
   const t=progress*duration;
@@ -29,7 +30,7 @@ export function phaseName(progress) {
     const shot=iterationAt(t);
     return 'Iteration '+shot.count+' · '+shot.senses;
   }
-  return t<9?'Voxel assembly':t<10.5?'Laser sweep':'Spectator replay';
+  return t<sweepAt?'Voxel assembly':t<spectatorAt?'Laser sweep':'Spectator replay';
 }
 function primitive(shape) {
   const faces=[];
@@ -186,8 +187,8 @@ export async function levelRenderer(canvas,url) {
       ghosts(elapsed,{count:shot.count,trails:shot.count>=2,dark});
       return;
     }
-    const assembly=ease((time-assemblyAt)/3), scan=mix(-2,15,clamp((time-9)/1.5));
-    const daylight=ease((time-10.5)/3), layers=[];
+    const assembly=ease((time-assemblyAt)/(sweepAt-assemblyAt)), scan=mix(-2,15,clamp((time-sweepAt)/(spectatorAt-sweepAt)));
+    const daylight=ease((time-spectatorAt)/3), layers=[];
     const plate=[[-7,-.22,5],[7,-.22,5],[7,-.22,-29],[-7,-.22,-29]];
     const base=clamp((time-assemblyAt)/1.3);
     ctx.globalAlpha=base;
@@ -195,7 +196,7 @@ export async function levelRenderer(canvas,url) {
     for(let z=4;z>=-28;z-=2)line([-7,-.21,z],[7,-.21,z],'rgba(145,198,188,.18)',.65);
     for(let x=-6;x<=6;x+=2)line([x,-.21,5],[x,-.21,-29],'rgba(145,198,188,.18)',.65);
     ctx.globalAlpha=1;
-    if(time>9) {
+    if(time>sweepAt) {
       ctx.save();
       path(ctx,plate.map(xy));ctx.closePath();ctx.clip();ctx.beginPath();
       for(const f of surfaces){
@@ -213,7 +214,7 @@ export async function levelRenderer(canvas,url) {
         layers.push({depth:f.depth,points:cut.below,edge:cut.edge,fill:f.fill,cutWall:f.cutWall});
       }
     }
-    if(time<10.5) {
+    if(time<spectatorAt) {
       for(const b of bricks){
         if(b.p[1]<scan)continue;
         const p=clamp(assembly*3-b.delay*2);
@@ -237,8 +238,8 @@ export async function levelRenderer(canvas,url) {
         }
       }
     }
-    if(time>=10.5){
-      const elapsed=clamp((time-10.5-.25)/(duration-10.5-1.05))*replay.finish;
+    if(time>=spectatorAt){
+      const elapsed=clamp((time-spectatorAt-.25)/(duration-spectatorAt-1.05))*replay.finish;
       return ghosts(elapsed,{spectator:true,dark:true});
     }
   }

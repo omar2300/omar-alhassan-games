@@ -84,8 +84,8 @@ function scene(p, index, total, escape, getPoster, files) {
       <div class="chapter-layout">
         <div class="chapter-heading"><p class="frame-id"><span>${number} / ${String(total).padStart(2,'0')}</span>${escape(p.format)}</p>
         <h2 id="title-${p.slug}" style="view-transition-name:title-${p.slug}" aria-label="${escape(p.title)}">${item.title.map(line=>'<span>'+escape(line)+'</span>').join('')}</h2></div>
-        <div class="chapter-note"><p>${escape(item.note)}</p>${controls}<div class="scene-links">${action}<a class="${action||coop?'minor-link':'scene-action'}" href="${route}">${escape(item.link)}<i aria-hidden="true">↗</i></a>${focus}</div></div>
-      </div>
+        <div class="chapter-note"><p>${escape(item.note)}</p><div class="scene-links">${action}<a class="${action?'minor-link':'scene-action'}" href="${route}">${escape(item.link)}<i aria-hidden="true">↗</i></a>${focus}</div></div>
+      </div>${controls}
     </div>
   </article>`;
 }

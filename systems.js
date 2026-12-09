@@ -154,20 +154,25 @@ function mountVoice(root) {
 function mountLevel(root,standalone) {
   const slider=root.querySelector('[data-level-time]'),button=root.querySelector('[data-level-play]');
   const caption=root.querySelector('[data-phase-name]'),canvas=root.querySelector('canvas'),chapter=root.closest('.chapter');
+  const backdrop=chapter||root.closest('.level-detail')||root;
   const tools=root.querySelector('figcaption');
   const key=root.querySelector('.ghost-key'),result=root.querySelector('[data-ghost-result]');
   let seconds,replayAt,nightLevel;
   let draw,phaseName,ready,visible=false,motion=true,played=false,playing=false,frame=0,dwell=0;
-  let progress=0,lastRun=0,manualAt=null,start=0,lastFrame=0;
+  let progress=0,lastRun=0,manualAt=null,start=0,lastFrame=0,lastShade=-1;
   function paint(value) {
     progress=clamp(value);
     if(!draw)return;
     const name=phaseName(progress);
-    caption.textContent=name;slider.value=String(Math.round(progress*1000));slider.setAttribute('aria-valuetext',name);
-    const ink=nightLevel(progress);
-    (chapter||root).style.setProperty('--night',Math.round(ink*100)+'%');
-    (chapter||root).toggleAttribute('data-dark-field',ink>.5);
-    root.toggleAttribute('data-night',ink>.5);
+    if(caption.textContent!==name)caption.textContent=name;
+    slider.value=String(Math.round(progress*1000));slider.setAttribute('aria-valuetext',name);
+    const shade=Math.round(nightLevel(progress)*100);
+    if(shade!==lastShade){
+      backdrop.style.setProperty('--night',shade+'%');
+      backdrop.toggleAttribute('data-dark-field',shade>58);
+      root.toggleAttribute('data-night',shade>58);
+      lastShade=shade;
+    }
     const counts=draw(progress);
     key.hidden=!counts;
     if(counts){
@@ -221,7 +226,7 @@ function mountLevel(root,standalone) {
       if(manualAt!==null){stop();manualAt=null;}
       if(!standalone || entered){
         if(!on)paint(1);
-        else paint(standalone?0:clamp(run/.77));
+        else paint(standalone?0:run);
         label();
       }
       if(run>.05&&!standalone){clearTimeout(dwell);dwell=0;}

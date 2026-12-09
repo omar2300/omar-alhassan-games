@@ -1,4 +1,4 @@
-import { scarabExhibit, gameplayFilm, coopCues } from './exhibits.mjs';
+import { scarabExhibit, gameplayFilm, coopCues, juggleExhibit } from './exhibits.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -19,13 +19,14 @@ const section = (name, body) => '<section class="story-section"><h2>' + name + '
 
 function frame({title, description, prefix, route, active, body, shareImage='arcade.jpg'}) {
   const labCase=route==='projects/proxileague/'||route==='projects/movement-simulation/';
+  const coopCase=route==='projects/vampire-survive-together/';
   const nav = (label, href, key) => '<a href="'+href+'"'+(key===active?' aria-current="page"':'')+'>'+label+'</a>';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#301347">
 <link rel="canonical" href="${origin}/${route}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${origin}/media/${shareImage}"><meta property="og:url" content="${origin}/${route}">
 <link rel="icon" type="image/webp" href="${prefix}media/omar-dragon.webp"><link rel="preload" href="${prefix}fonts/headline.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}cinema.css"><link rel="stylesheet" href="${prefix}sequence.css">
-<link rel="stylesheet" href="${prefix}exhibits.css">${route==='' ? '<link rel="stylesheet" href="coop.css">' : ''}${labCase||route===''?`<link rel="stylesheet" href="${prefix}systems.css">`:''}${labCase?`<script type="module" src="${prefix}systems.js"></script>`:''}<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
+<link rel="stylesheet" href="${prefix}exhibits.css">${route===''||coopCase?`<link rel="stylesheet" href="${prefix}coop.css">`:''}${coopCase?`<script type="module" src="${prefix}juggle.js"></script>`:''}${labCase||route===''?`<link rel="stylesheet" href="${prefix}systems.css">`:''}${labCase?`<script type="module" src="${prefix}systems.js"></script>`:''}<script type="module" src="${prefix}ui.js"></script><script type="module" src="${prefix}cinema.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="identity" href="${prefix}" aria-label="Omar Alhassan home"><img class="brand-mark" src="${prefix}media/omar-dragon.webp" width="40" height="40" alt=""><span class="identity-name">Omar Alhassan</span></a>
 <nav aria-label="Main">${nav('Projects',prefix+'#projects','projects')}${nav('Play',prefix+'#play','play')}${nav('About',prefix+'about/','about')}</nav>
@@ -77,6 +78,7 @@ const homeBody = gallery(sequence, escape, filmPoster, filmProjects, reelLink) +
 write('',frame({title: homeTitle, description: homeIntro, prefix:'./', route:'', active:'projects', body:homeBody}));
 
 function special(p) {
+  if(p.slug==='vampire-survive-together')return juggleExhibit('../../');
   if(p.slug==='proxileague') return detectorStudy('../../');
   if(p.module==='realms') return `<section class="exhibit"><h2>Scarab in motion</h2><div class="trailer-shell"><div class="trailer-cover"><img src="../../media/scarab-day.webp" alt=""><img class="trailer-flower" src="../../media/scarab-flower.webp" alt=""><a class="trailer-play" data-scarab-video href="https://www.youtube.com/watch?v=BOE7a6gGEw4" aria-label="Watch Scarab on YouTube"><span aria-hidden="true">▶</span> Watch Scarab</a></div></div><p class="caption"><a class="text-link" href="https://www.youtube.com/watch?v=BOE7a6gGEw4">Open video on YouTube</a></p></section>`;
   if(p.module==='car'||p.module==='course') {
@@ -132,12 +134,13 @@ const bossExhibit = `<section class="exhibit boss-exhibit" id="boss">
 for(const p of projects) {
   const other=projects[(projects.indexOf(p)+1)%projects.length];
   const playable=p.action ? `<a class="primary" href="${p.action[1]}">${escape(p.action[0])}</a>`:'';
+  const headerAction=playable || (p.slug==='vampire-survive-together' ? '<a class="primary" data-juggle-link hidden href="#juggle">Try Juggle Ball ↓</a>' : '');
   const studio = p.slug==='movement-shooter' ? bossExhibit : p.slug==='feellab' ? '<section class="exhibit"><h2>Countersteer telemetry</h2><a href="../../media/feellab-drift-evidence.webp"><img loading="lazy" src="../../media/feellab-drift-evidence.webp" alt="Three recorded countersteers, comparing the steering input with the rate the car turns"></a><p class="caption">Read each example from the bottom up. The stick input is below. Above it, the three traces show how quickly the nose changes direction after the driver countersteers.</p></section>' : '';
   const clip = gameplayExhibit(p);
   const isVoice=p.slug==='proxileague',isLevel=p.slug==='movement-simulation';
   const heroArt=isVoice?voiceLab('../../'):isLevel?levelLab('../../'):p.slug==='scarab'?scarabExhibit('../../'):artwork(p,'../../','hero');
   const heroCaption=isVoice?'You listen from Anivia, facing the top of the map. Turn on Test sound and move Samira around her. Stack the portraits to hear how her last known position keeps her in the conversation.':isLevel?'A sonar pulse outlines the wall you hit. The second ghost adds a checkered trail along the wall. By the third iteration, LiDAR can pick out surfaces ahead of you. Race the ghosts to see all six simulated runs together on my Unity level.':'';
-  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${playable}</header><div class="detail-art${isVoice?' voice-detail':isLevel?' level-detail':''}">${heroArt}</div>${heroCaption?`<p class="field-caption">${escape(heroCaption)}</p>`:''}
+  const story=`<article class="detail" style="--project:${p.color}"><div class="wrap"><a class="back" href="../../#scene-${p.slug}">Back to the showcase</a><header class="detail-head"><div><p class="eyebrow"><i></i> ${escape(p.category)} <span>/</span> ${escape(p.format)}</p><h1 style="view-transition-name:title-${p.slug}">${escape(p.title)}</h1><p>${escape(p.summary)}</p></div>${headerAction}</header><div class="detail-art${isVoice?' voice-detail':isLevel?' level-detail':''}">${heroArt}</div>${heroCaption?`<p class="field-caption">${escape(heroCaption)}</p>`:''}
   <div class="story-grid"><aside class="facts"><dl><dt>Contribution</dt><dd>${escape(p.role)}</dd><dt>Built with</dt><dd>${escape(p.tools)}</dd><dt>Project</dt><dd>${escape(p.context)}</dd></dl>${p.extra?'<a class="text-link" href="'+p.extra[1]+'">'+escape(p.extra[0])+'</a>':''}</aside><div class="story"><p class="story-intro">${escape(p.intro)}</p>${clip}${section(escape(p.sections[0][0]),escape(p.sections[0][1]))}${studio}${special(p)}${p.sections.slice(1).map(([name,body])=>section(escape(name),escape(body))).join('')}${playable}</div></div><div class="next"><span>Next project</span><a href="../../${locationFor(other)}">${escape(other.title)}</a></div></div></article>`;
   write(locationFor(p),frame({title:p.title+' — Omar Alhassan',description:p.summary,prefix:'../../',route:locationFor(p),active:'projects',body:story,shareImage:imageExists(p.cover)?p.cover:'arcade.jpg'}));
 }
