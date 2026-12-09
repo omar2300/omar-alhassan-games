@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const root=fileURLToPath(new URL(existsSync(new URL('../media/',import.meta.url))?'../':'../dist/',import.meta.url));
-const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',webm:'video/webm',ico:'image/x-icon',ttf:'font/ttf',xml:'application/xml',txt:'text/plain'};
+const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',mp4:'video/mp4',webm:'video/webm',ico:'image/x-icon',ttf:'font/ttf',xml:'application/xml',txt:'text/plain'};
 const port=Number(process.env.PORT||4175);
 createServer(async(req,res)=>{
   try{

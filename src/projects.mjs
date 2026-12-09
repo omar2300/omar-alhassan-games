@@ -7,9 +7,9 @@ export const projects = [
     slug: 'scarab', title: 'Scarab', category: 'Games', format: 'Puzzle · Windows',
     color: '#ffc16e', cover: 'scarab-day.webp', alt: 'The warm paper-textured board from Scarab, with its original beetle artwork.', art: 'scarab',
     summary: 'A puzzle played between the worlds of the living and the dead.',
-    role: 'Team project', tools: 'Unity', context: 'DM i spiludvikling · 2019',
+    role: 'Game design, music, sound effects, and level design', tools: 'Unity', context: 'DM i spiludvikling · 2019',
     action: ['Download on itch.io','https://venelyx.itch.io/scarab'],
-    intro: 'Scarab is the game my friends and I made for DM i spiludvikling in 2019. Moving between two realms is the idea at the heart of the puzzle.',
+    intro: 'Scarab is the game my friends and I made for DM i spiludvikling in 2019. The puzzle is to move the beetles into position to match the flowers on the other side. I worked on the game design, composed the music, made the sound effects, and designed some of the levels.',
     sections: [
       ['One board, two worlds', 'The warm day board and the cooler night board give the two realms different identities. The game video shows how the board changes as you move between them.'],
       ['A weekend with the team', 'Scarab placed first in Judge’s Choice. The judges also ranked it first for Fun, Feel, and Use of Theme. The Windows build is still available on our team’s itch.io page.']
