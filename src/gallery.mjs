@@ -31,7 +31,7 @@ const chapters = {
     link: 'Inside the voice system'
   },
   'movement-simulation': {
-    title: ['Movement', 'Simulation'], kind: 'ghost', note: 'I gave Unity’s AI assistant a game to build. You wake up in white space. The ghosts of your earlier attempts show where the walls are. Reach the goal and the whole course comes into view.',
+    title: ['Movement', 'Simulation'], kind: 'ghost', note: 'I gave Unity’s AI assistant a game to build. You wake up in white space. With each iteration, another ghost helps you find the walls. Reach the goal and the whole course comes into view.',
     link: 'Inside the experiment'
   }
 };

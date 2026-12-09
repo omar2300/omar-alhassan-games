@@ -156,7 +156,7 @@ function mountLevel(root,standalone) {
   const caption=root.querySelector('[data-phase-name]'),canvas=root.querySelector('canvas'),chapter=root.closest('.chapter');
   const tools=root.querySelector('figcaption');
   const key=root.querySelector('.ghost-key'),result=root.querySelector('[data-ghost-result]');
-  let seconds,replayAt;
+  let seconds,replayAt,nightLevel;
   let draw,phaseName,ready,visible=false,motion=true,played=false,playing=false,frame=0,dwell=0;
   let progress=0,lastRun=0,manualAt=null,start=0,lastFrame=0;
   function paint(value) {
@@ -164,7 +164,7 @@ function mountLevel(root,standalone) {
     if(!draw)return;
     const name=phaseName(progress);
     caption.textContent=name;slider.value=String(Math.round(progress*1000));slider.setAttribute('aria-valuetext',name);
-    const ink=clamp((progress*seconds-4.28)/.56);
+    const ink=nightLevel(progress);
     (chapter||root).style.setProperty('--night',Math.round(ink*100)+'%');
     (chapter||root).toggleAttribute('data-dark-field',ink>.5);
     root.toggleAttribute('data-night',ink>.5);
@@ -200,7 +200,7 @@ function mountLevel(root,standalone) {
   }
   function load() {
     ready??=import('./level-reveal.js').then(async module=>{
-      phaseName=module.phaseName;seconds=module.duration;replayAt=module.replayStart;
+      phaseName=module.phaseName;seconds=module.duration;replayAt=module.replayStart;nightLevel=module.nightLevel;
       draw=await module.levelRenderer(canvas,root.dataset.source);
       root.dataset.ready='';tools.hidden=false;paint(progress);label();automatic();
     }).catch(()=>{caption.textContent='Unity level cutaway';});

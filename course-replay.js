@@ -191,22 +191,27 @@ export function replayPainter(ctx,project,replay,receivers) {
     ctx.restore();
   }
   const ghost=['#c9e6e2','#476e72','#79a6a7'],hero=['#ffad85','#b12f37','#fa554c'];
-  return function paint(time,{spectator=false,dark=false,solo=0}={}) {
-    const batch=spectator?replay.runs:[replay.runs[solo]];
-    const poses=batch.map((run,i)=>({run,i:spectator?i:solo,p:replay.pose(run,time)}));
+  return function paint(time,{count=replay.runs.length,trails=true,spectator=false,dark=false}={}) {
+    const poses=replay.runs.slice(0,count).map((run,i)=>({
+      run,i,p:replay.pose(run,time),earlier:!spectator && i<count-1
+    }));
     let stopped=0,finished=0;
-    for(const {run,i} of poses){
+    for(const {run,i,earlier} of poses){
       const accent=run.won?'#fb6553':dark?'#94e4e6':['#296a77','#466995','#356d69'][i%3];
-      ribbons(run,time,accent);
+      ctx.save();
+      if(earlier)ctx.globalAlpha*=.55;
+      if(trails)ribbons(run,time,accent);
       for(const pulse of run.pulses)sonar(pulse,time-pulse.t,accent);
+      ctx.restore();
     }
     poses.sort((a,b)=>(a.p[0]+a.p[2])-(b.p[0]+b.p[2]));
-    for(const {run,p} of poses){
+    for(const {run,p,earlier} of poses){
       const ended=time>=run.stopTime-.001,isHero=spectator&&run.won;
       if(ended){if(run.won)finished++;else stopped++;}
       const tints=isHero?hero:ghost,edge=isHero?'#721f32':dark?'#26454d':'#31575a';
       if(spectator&&!ended&&time>.13)cube(replay.pose(run,time-.13),tints,edge,.24,.8);
-      cube(p,tints,edge,isHero?1:ended?.82:.87);
+      const opacity=isHero ? 1 : ended ? .82 : .87;
+      cube(p,tints,edge,earlier ? .62 : opacity);
       if(!spectator||!ended)continue;
       const [x,y]=project([p[0],p[1]+.93,p[2]]);
       if(!run.won){

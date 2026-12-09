@@ -13,17 +13,23 @@ const light=unit([-.38,1,.54]), pivot=[0,1.6,-12];
 export const duration=17.8;
 export const replayStart=10.5/duration;
 const ground=[[-7,0,5],[7,0,5],[7,0,-29],[-7,0,-29]];
-const attempts=[
-  {start:0,run:0,from:.94,rate:.98,look:[-3.1,1.25,-5.7],zoom:2.55,name:'Attempt 01 · Left wall'},
-  {start:1.2,run:1,from:1.40,rate:.44,look:[-.55,1.2,-8.6],zoom:2.8,name:'Attempt 02 · The barrier'},
-  {start:2.55,run:2,from:.76,rate:.96,look:[3.35,1.65,-9],zoom:2.45,name:'Attempt 03 · Wall jump'}
+const iterations=[
+  {start:0,count:1,from:.86,rate:.68,look:[-3.1,1.25,-5.7],zoom:2.55,senses:'Sonar'},
+  {start:1.2,count:2,from:1.38,rate:.56,look:[-1.85,1.25,-7.1],zoom:2.55,senses:'Sonar + Trail'},
+  {start:2.55,count:3,from:1.02,rate:.45,look:[-.1,1.35,-7.6],zoom:2.05,senses:'Sonar + Trail + LiDAR'}
 ];
-const lidarAt=4.55;
-const attemptAt=t=>t<attempts[1].start?attempts[0]:t<attempts[2].start?attempts[1]:attempts[2];
+const pullBackAt=4.55,assemblyAt=6;
+const iterationAt=t=>t<iterations[1].start?iterations[0]:t<iterations[2].start?iterations[1]:iterations[2];
+const runTime=(shot,t)=>shot.from+(t-shot.start)*shot.rate;
+export const nightLevel=progress=>ease((progress*duration-iterations[2].start)/.65);
 
 export function phaseName(progress) {
   const t=progress*duration;
-  return t<lidarAt?attemptAt(t).name:t<6?'LiDAR returns':t<9?'Voxel assembly':t<10.5?'Laser sweep':'Spectator replay';
+  if(t<assemblyAt){
+    const shot=iterationAt(t);
+    return 'Iteration '+shot.count+' · '+shot.senses;
+  }
+  return t<9?'Voxel assembly':t<10.5?'Laser sweep':'Spectator replay';
 }
 function primitive(shape) {
   const faces=[];
@@ -95,14 +101,14 @@ function belowPlane(points,y) {
 }
 // Sixteen rays per sample, clipped against the actual training walls,
 // obstacle and floor. These are illustrative sensor samples in the web view.
-function sensorReturns(replay) {
+function sensorReturns(replay,shot) {
   const boxes=[[[-5.5,0,-20],[-4.5,5,0]],[[4.5,0,-20],[5.5,5,0]],[[-1.5,0,-10.5],[1.5,2,-9.5]],[[-50,-.05,-50],[50,0,50]]];
   const scans=[];
-  for(let burst=0;burst<6;burst++){
-    const origin=replay.pose(replay.runs[2],2.08+burst*.085),hits=[];
+  for(let at=shot.from;at<runTime(shot,assemblyAt);at+=.16){
+    const burst=scans.length,origin=replay.pose(replay.runs[shot.count-1],at),hits=[];
     for(let i=0;i<16;i++){
       const angle=i*2.39996+burst*.8, radius=.48*Math.sqrt((i+.5)/16);
-      const ray=unit([Math.cos(angle)*radius-.12+burst*.06,Math.sin(angle)*radius-.22,-1]);
+      const ray=unit([Math.cos(angle)*radius-.12+(burst%6)*.06,Math.sin(angle)*radius-.22,-1]);
       let nearest=15;
       for(const [low,high] of boxes){
         let enter=0,exit=15;
@@ -114,7 +120,7 @@ function sensorReturns(replay) {
       }
       if(nearest<15) hits.push(ray.map((c,k)=>origin[k]+c*nearest));
     }
-    scans.push({origin,hits});
+    scans.push({at,origin,hits});
   }
   return scans;
 }
@@ -127,7 +133,7 @@ export async function levelRenderer(canvas,url) {
   const {parts}=await response.json();
   const {surfaces,bricks,groups,receivers}=prepare(parts);
   const replay=courseReplay(parts);
-  const scans=sensorReturns(replay);
+  const scans=sensorReturns(replay,iterations[2]);
   let width=0,height=0,scale=1,ox=0,oy=0,dpr=1,sprites=[],last=0;
   let look=pivot,zoom=1;
   const xy=p=>[ox+dot(sub(p,look),right)*scale*zoom,oy+dot(sub(p,look),down)*scale*zoom];
@@ -142,6 +148,19 @@ export async function levelRenderer(canvas,url) {
   }
   function line(a,b,stroke,weight) {
     path(ctx,[xy(a),xy(b)]);ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke();
+  }
+  function drawLidar(time,dark) {
+    const latest=scans.findLastIndex(scan=>scan.at<=time);
+    const beam=dark?'rgba(89,224,233,.44)':'rgba(0,89,108,.42)';
+    for(let j=Math.max(0,latest-2);j<=latest;j++){
+      const {origin,hits}=scans[j],fresh=j===latest;
+      const tint=fresh?(dark?'#ceffff':'#176679'):(dark?'#55b6c8':'#59848b');
+      hits.forEach((p,i)=>{
+        if(fresh && i%4===0)line(origin,p,beam,1);
+        const [x,y]=xy(p);ctx.beginPath();ctx.arc(x,y,Math.max(1.7,scale*.087),0,Math.PI*2);
+        ctx.fillStyle=tint;ctx.fill();
+      });
+    }
   }
   function brickSprite(group,rgb) {
     const faces=primitive('box').map(face=>surface(face.map(p=>p.map((n,i)=>n*group.step[i])),[0,0,0],rgb)).filter(Boolean);
@@ -158,30 +177,19 @@ export async function levelRenderer(canvas,url) {
     last=progress;
     if(!width||!height)return;
     const time=progress*duration;
-    const shot=attemptAt(time),wide=ease((time-lidarAt)/(6-lidarAt));
+    const shot=iterationAt(time),wide=ease((time-pullBackAt)/(assemblyAt-pullBackAt));
     look=shot.look.map((n,k)=>mix(n,pivot[k],wide));zoom=mix(shot.zoom,1,wide);
     ctx.clearRect(0,0,width,height);
-    if(time<lidarAt){
-      ghosts(shot.from+(time-shot.start)*shot.rate,{solo:shot.run,dark:time>4.5});
+    if(time<assemblyAt){
+      const elapsed=runTime(shot,time),dark=nightLevel(progress)>.5;
+      if(shot.count===3)drawLidar(elapsed,dark);
+      ghosts(elapsed,{count:shot.count,trails:shot.count>=2,dark});
       return;
     }
-    if(time<6) {
-      const f=clamp((time-lidarAt)/(6-lidarAt))*5.99,n=Math.min(5,Math.floor(f));
-      for(let j=0;j<=n;j++){
-        const {origin,hits}=scans[j];
-        hits.forEach((p,i)=>{
-          if(j===n && i%4===0)line(origin,p,'rgba(89,224,233,.33)',1);
-          const [x,y]=xy(p);ctx.beginPath();ctx.arc(x,y,Math.max(1.7,scale*.087),0,Math.PI*2);
-          ctx.fillStyle=j===n?'#ceffff':'#55b6c8';ctx.fill();
-        });
-      }
-      ghosts(2.08+f*.085,{solo:2,dark:true});
-      return;
-    }
-    const assembly=ease((time-6)/3), scan=mix(-2,15,clamp((time-9)/1.5));
+    const assembly=ease((time-assemblyAt)/3), scan=mix(-2,15,clamp((time-9)/1.5));
     const daylight=ease((time-10.5)/3), layers=[];
     const plate=[[-7,-.22,5],[7,-.22,5],[7,-.22,-29],[-7,-.22,-29]];
-    const base=clamp((time-6)/1.3);
+    const base=clamp((time-assemblyAt)/1.3);
     ctx.globalAlpha=base;
     poly(plate,'rgb('+[mix(32,158,daylight),mix(56,174,daylight),mix(66,170,daylight)].map(Math.round).join(',')+')');
     for(let z=4;z>=-28;z-=2)line([-7,-.21,z],[7,-.21,z],'rgba(145,198,188,.18)',.65);
