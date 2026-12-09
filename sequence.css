@@ -176,7 +176,8 @@ body>footer { position:relative; }
 .rig-controls button,.rig-controls a { display:flex; align-items:center; justify-content:center; padding:0 4px; min-height:43px; border:1px solid #9a77a1; background:#402249; color:var(--milk); font:700 .8rem/1.1 Arial,sans-serif; text-align:center; }
 .rig-controls [data-hook="0"][aria-pressed=true] { border-color:#e1abff; background:#713b92; }
 .rig-controls [data-hook="1"][aria-pressed=true] { border-color:#ffc86b; background:#79562d; }
-.rig-controls a { background:var(--gold); color:#321a3b; }
+.rig-controls a { display:grid; grid-template-columns:minmax(0,1fr); align-content:center; gap:2px; background:var(--gold); color:#321a3b; }
+.rig-controls a small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 .68rem/1.1 Arial,sans-serif; }
 .rig-controls :disabled,.rig-controls [aria-disabled=true] { opacity:.44; cursor:default; }
 .rig-readout { display:flex; justify-content:space-between; align-items:center; gap:10px; height:53px; padding:4px clamp(10px,2.4vw,24px); font-size:.78rem; color:#f2d5ed; }
 .rig-readout [role=status] { min-width:0; line-height:1.2; }

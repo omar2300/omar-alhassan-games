@@ -6,6 +6,7 @@ export function mountGrapple(dialog) {
   const gates=[...board.querySelectorAll('.flight-gate')];
   const selectors=[...dialog.querySelectorAll('[data-hook]')];
   const releaseButton=dialog.querySelector('[data-release]'), destination=dialog.querySelector('[data-flight-destination]');
+  const targetName=destination.querySelector('[data-flight-target]');
   const status=dialog.querySelector('[data-flight-status]'), tally=dialog.querySelector('[data-flight-count]');
   const desktop=[[.13,.22],[.36,.18],[.62,.17],[.85,.26],[.81,.69],[.57,.76],[.24,.74],[.42,.45]];
   const mobile=[[.16,.16],[.48,.13],[.82,.21],[.70,.47],[.85,.76],[.51,.80],[.19,.74],[.24,.45]];
@@ -46,6 +47,7 @@ export function mountGrapple(dialog) {
   }
   function offer(index) {
     destination.href=gates[index].dataset.route;
+    targetName.textContent=gates[index].dataset.name;
     destination.setAttribute('aria-label','Open '+gates[index].dataset.name);
     destination.removeAttribute('aria-disabled');destination.tabIndex=0;
   }

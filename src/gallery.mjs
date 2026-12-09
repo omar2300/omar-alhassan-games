@@ -91,7 +91,7 @@ function flight(projects, escape, getPoster) {
   return `<dialog class="flight-dialog" id="grapple" aria-labelledby="flight-title">
     <header><div><h2 id="flight-title">Twin grapple</h2><p>Tap two different projects, then release to fling between them. Tap an attached anchor to unhook it. Arrows steer, 1 and 2 select a hook, R releases.</p></div><button class="flight-close" type="button" aria-label="Close twin grapple">×</button></header>
     <div class="flight-board" role="group" aria-label="Project anchors"><canvas aria-hidden="true"></canvas><div class="flight-gates">${gates}</div><img class="flight-dragon" src="media/omar-dragon.webp" width="32" height="32" alt=""></div>
-    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1">Open project ↗</a></div>
+    <div class="rig-controls"><div role="group" aria-label="Active hook"><button type="button" data-hook="0" aria-pressed="true">Left hook</button><button type="button" data-hook="1" aria-pressed="false">Right hook</button></div><button type="button" data-release disabled>Release</button><a data-flight-destination role="link" aria-disabled="true" tabindex="-1"><span>Open project ↗</span><small data-flight-target>Choose an anchor</small></a></div>
     <div class="rig-readout"><span role="status" data-flight-status>Choose your first anchor.</span><small data-flight-count>0 of ${projects.length} reached</small></div>
   </dialog>`;
 }

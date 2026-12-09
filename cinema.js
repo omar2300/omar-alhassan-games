@@ -7,9 +7,17 @@ if (experience) {
   if (launcher && typeof dialog?.showModal === 'function') {
     let flight;
     async function openFlight() {
-      if (!dialog.open) dialog.showModal();
-      flight ||= import('./grapple.js').then(module => module.mountGrapple(dialog));
-      try { (await flight)(); } catch { dialog.close(); location.hash='projects'; }
+      launcher.setAttribute('aria-busy','true');
+      try {
+        flight ||= import('./grapple.js').then(module => module.mountGrapple(dialog));
+        const start=await flight;
+        if (!dialog.open) dialog.showModal();
+        start();
+      } catch {
+        flight=null;
+        if(dialog.open) dialog.close();
+        location.assign(launcher.href);
+      } finally { launcher.removeAttribute('aria-busy'); }
     }
     launcher.addEventListener('click',event=>{event.preventDefault();openFlight();});
     dialog.querySelector('.flight-close').addEventListener('click',()=>dialog.close());
