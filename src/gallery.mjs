@@ -33,7 +33,7 @@ const chapters = {
   },
   'asuras-wrath': {
     title: ['Asura’s', 'Wrath'], kind: 'recomp',
-    note: 'Xbox 360 code running natively on PC. I built a renderer for it, then checked the image against the original game one shot at a time.',
+    note: 'I built a native PC renderer for the Xbox 360 recompilation. Drag across the moving footage to see what the original console and my PC render in the same moment.',
     link: 'Inside the recomp'
   },
   'movement-simulation': {
@@ -68,7 +68,8 @@ function stageMedia(p, poster, files) {
     case 'proxileague':
       return voiceLab();
     case 'asuras-wrath':
-      return '<picture class="recomp-portrait"><source media="(max-width:740px) and (orientation:portrait)" srcset="media/asura-portrait.webp"><img class="scene-film" src="media/asura-native.webp" width="1920" height="911" loading="lazy" decoding="async" alt=""></picture>';
+      return '<picture class="recomp-portrait"><source media="(max-width:740px) and (orientation:portrait)" srcset="media/asura-portrait.webp"><img class="scene-film" src="media/asura-native.webp" width="1920" height="911" loading="lazy" decoding="async" alt=""></picture>' +
+        (files.has(p.slug) ? `<video class="scene-film recomp-film" data-film="${gameplayFilm(p.slug,'',true)}" muted playsinline loop preload="none" aria-hidden="true"></video>` : '');
     case 'movement-simulation':
       return levelLab();
     case 'vampire-survive-together':

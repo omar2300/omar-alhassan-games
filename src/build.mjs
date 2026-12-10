@@ -67,6 +67,7 @@ function filmPoster(project, prefix) {
   return project.cover.startsWith('https://') ? project.cover : prefix + 'media/' + project.cover;
 }
 const clipDescriptions = {
+  'asuras-wrath': 'In Episode 1 I fly through the orbital battle, lock onto enemies and hit the timed strike. Recorded in the native PC port.',
   'movement-shooter': 'I grapple between the towers, fire at a target below me, then switch weapons on the move.',
   'feellab': 'The red test car slides around a left-hand bend, straightens up, then drifts into the next turn.',
   'vampire-survive-together': 'Follow the tether from either player’s camera. In the last exchange, individual hits appear in red while the white damage total climbs past 1,000.',
@@ -152,6 +153,6 @@ write('about/',frame({title:'About – Omar Alhassan',description:'Explore Omar�
 write('credits/',frame({title:'Credits — Omar Alhassan',description:'Project and photography credits.',route:'credits/',prefix:'../',active:'',body:`<div class="wrap editorial"><p class="eyebrow"><i></i> Portfolio</p><h1>Credits<span>.</span></h1><div class="credit-list">
 <p><b>Dragon mark and early project archive</b><a href="${retrospectiveURL}">Omar Alhassan on Almost Pro Gamer</a></p>
 <p><b>Homepage arcade photograph</b><a href="https://unsplash.com/photos/m3hn2Kn5Bns">Carl Raw on Unsplash</a></p>
-<p><b>Asura’s Wrath</b>Original game by CyberConnect2 and Capcom. Omar’s PC port builds on <a href="https://github.com/PauloUbirajara/asuras-wrath-recomp">Paulo Ubirajara’s recompilation</a> and <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>. PC captures are from the port. The garden comparison includes a frame from <a href="https://www.youtube.com/watch?v=zobFYGkU9F0&amp;t=177s">Episode 2 on Xbox 360</a>.</p>
+<p><b>Asura’s Wrath</b>Original game by CyberConnect2 and Capcom. Omar’s PC port builds on <a href="https://github.com/PauloUbirajara/asuras-wrath-recomp">Paulo Ubirajara’s recompilation</a> and <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>. Native comparison footage was captured in the Windows release 2026.11.01.1627. Xbox 360 footage was played by PillsOfDeath for <a href="https://longplays.org/">World of Longplays</a>. <a href="https://www.youtube.com/watch?v=zJBL8kkg1zY">Original recording on the World of Longplays channel ↗</a></p>
 <p><b>Scarab</b><a href="https://venelyx.itch.io/scarab">The 2019 Scarab jam team</a></p><p><b>Sonic Lost Runners</b>Code by Omar Alhassan. Sonic characters and assets belong to Sega.</p><p><b>TikiTakaLoL and ProxiLeague</b>Fan projects. League of Legends, its characters and game artwork belong to Riot Games.</p><p><b>Unity project exhibits</b>Project visuals, model geometry and validation output from the original projects.</p><p><b>Typography</b><a href="../fonts/OFL.txt">Barlow Condensed · SIL Open Font License</a></p></div></div>`}));
 writeFileSync(path.join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','about/',...projects.map(locationFor)].map(s=>'<url><loc>'+origin+'/'+s+'</loc></url>').join('')+'</urlset>');
