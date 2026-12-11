@@ -32,9 +32,9 @@ export const projects = [
   {
     slug: 'movement-shooter', title: 'Movement Shooter', category: 'Games', format: 'Action FPS · Unity',
     color: '#ffaa55', cover: 'movement-boss.webp', alt: 'The giant robot from the FPS boss scene, with dark armor, a cyan visor and red weak points.', art: 'movement',
-    summary: 'A first-person playground for grinding, grappling, and keeping momentum.',
+    summary: "A first-person shooter about chaining rail grinds, grapples and weapon switches into a single attack.",
     role: 'Gameplay programming', tools: 'Unity / C#', context: 'Movement prototype',
-    intro: "I built this Unity FPS to see how long I could keep a player making decisions in the air. A grapple could get you off the ground. Giving you a second one meant you could change the launch itself.",
+    intro: "I wanted the grapple to be as useful in a fight as it is for getting around the level. You can swing between towers, shoot on the way down and switch weapons before you land. Hook an enemy instead and the same move pulls you straight into combat.",
     sections: [
       ["Two hooks, one launch", "Each grapple has its own slot. Attaching both lines to static anchors lets the player build tension and slingshot out. An enemy can also be an anchor, which turns a target below you into a way back into the fight."],
       ["A course for testing momentum", "I built an obstacle course with high anchors, rails and walls so I could test the transitions between a swing, a grind and a wall-run. The prototype also has tutorial and boss scenes. In the combat build I can grapple between towers, shoot a target below me and switch weapons before landing."]
@@ -44,22 +44,22 @@ export const projects = [
   {
     slug: 'feellab', title: 'FeelLab', category: 'Experiments', format: "Vehicle handling · Unity",
     color: '#d3a7ff', cover: 'feellab-car.webp', alt: 'The red test vehicle built in the original FeelLab Unity scene.', art: 'feel',
-    summary: "A driving prototype for Cops vs Underground, my idea for an open-world game about underground racers and the police chasing them.",
-    role: 'Vehicle programming', tools: 'Unity / C#', context: "Handling prototype for a street-racing vertical slice",
-    intro: "Need for Speed got me interested in street racing. I wanted to make a vertical slice of my own open-world cops-and-racers concept, with a car that felt believable on either side of a chase. Before building a whole city, I wanted to know whether taking the same corner twice could feel different just because I used the throttle differently.",
+    summary: "Cops vs Underground is my concept for an online street-racing game where players race for underground crews or join the police in the same persistent city.",
+    role: 'Vehicle programming', tools: 'Unity / C#', context: "Cops vs Underground · Game concept",
+    intro: "I started with the police chases in Need for Speed and imagined the whole night around one. You tune your car with your crew, agree on a starting line and decide who gets to know about the race. Somewhere across the city, the players on the police side are trying to find it.",
     sections: [
-      ["The same bend at 80 km/h", "I drive the same corner twice. On the first pass I ease onto the gas and try to hold my line. On the second I lift, get back on the throttle and try to bring the rear around. I want to be able to tell from the car’s response when to countersteer and when the tires have caught."],
-      ["A handling model I can test", "I built a way to switch setups mid-corner while keeping the speed, gear and steering angle. I can replay the same inputs and compare how long the nose takes to turn after I countersteer. That gives me a handling framework to build the open-world pursuit game on. The city and its cops-and-racers systems are the longer-term design."]
+      ["Would you finish the race?", "In my design, crews can spend the day tuning cars and scouting routes, then meet up to race after dark. Most races finish clean. If a patrol spots you halfway through, you have a choice. Stay on course for the win, or give up your place and take the first turn that might lose the cops. Your winnings are only safe once you reach the garage."],
+      ["Someone in the crew knows", "I want playing for the police to be as interesting as racing. A player can go undercover, earn a crew’s trust and leak the location of its next race. From the driver’s seat, seeing headlights at the start line raises a different question from seeing them halfway round the course. FeelLab is the prototype I built to test how the cars should handle on either side of that chase."]
     ],
     module: 'car'
   },
   {
     slug: 'sonic-lost-runners', title: 'Sonic Lost Runners', category: 'Games', format: 'Endless runner · Browser',
     color: '#7fa9ff', cover: 'https://img.itch.zone/aW1nLzE3MDM0Nzg1LnBuZw==/315x250%23c/vlta%2Ff.png', alt: 'The official itch.io cover of Sonic Lost Runners, with Sonic running along a white track.', art: 'sonic',
-    summary: "A Sonic fan game about keeping a combo going at speed on an endless course.",
+    summary: "A Sonic endless runner built around parkour, homing attacks and finding a fast route through the course.",
     role: 'Game code', tools: 'Godot', context: 'Fan prototype',
     action: ['Play on itch.io','https://omar23000.itch.io/sonic-lost-runners'],
-    intro: "The mobile Sonic games I played left out some of what I loved most about moving as Sonic. I wanted an endless runner where seeing a wall or an enemy ahead would make me think about the move I could chain into next.",
+    intro: "When I played Sonic on mobile, I wanted more chances to use his abilities. Wall-running and homing attacks were the moves I wanted to build a runner around. I liked the idea of spotting an enemy up ahead and working out how to reach it without touching the ground.",
     sections: [
       ["Building a route out of moves", "I designed the runner around parkour, wall-running and homing attacks. A wall gives Sonic another surface to run along. An enemy gives him a target to launch toward. The point of a combo is to carry that speed into the next part of the course."],
       ["The playable prototype", "I programmed the fan game in Godot and released a browser build on itch.io. It uses the arrow keys, Space and E. The Sonic characters, models and assets belong to Sega."]
@@ -97,13 +97,13 @@ export const projects = [
   {
     slug: 'vampire-survive-together', title: 'Vampire Survive Together', category: 'Games', format: 'Co-op survival · Unity',
     color: '#f5a1aa', cover: 'coop.webp', alt: 'The Unity player prefab, with a white capsule, translucent cyan sword and reactive aim ring.', art: 'coop',
-    summary: "An online survival prototype built around attacks that take two players to pull off.",
+    summary: "An online co-op survival game about getting a group through a wave together.",
     role: 'Gameplay and networking', tools: 'Unity / Netcode', context: 'Co-op prototype',
-    intro: "I wanted surviving a wave to depend on what my teammate and I did together. Giving us each a weapon and a pile of enemies wouldn’t get me there. So I started with two questions. Where does my partner need me to stand? What can they do with the attack I just sent their way?",
+    intro: "I want my co-op games to give people a reason to stick together. I like the idea that you could join a lobby knowing nobody, get a rally going and leave with people you want to play with again. I started by making attacks that reward paying attention to the whole group.",
     sections: [
-      ["A grapple takes two positions", "The grapple stretches a damaging tether between us. If I move around one side of a wave and my partner takes the other, we can catch enemies along the line. Either of us can aim it by moving, so we both have a reason to watch where the other is going."],
-      ["A rally worth keeping alive", "With Juggle Ball, a clean return sends the ball to the other player 20% faster and adds 50 damage to the eventual burst. I can set up a stronger attack, but now my teammate has a harder return. I want to extend that idea into a class system where one player’s abilities create openings for another."],
-      ["Testing on school Wi-Fi", "I put a lot of work into keeping combat smooth on a poor connection. The server resolves hits and tracks the juggle, while each player controls their own camera. I took the build to school for a live multiplayer test on our notoriously unreliable Wi-Fi. The session played smoothly throughout."]
+      ["Positioning as a team", "The grapple deals damage along a tether between teammates. When a wave comes in, moving around its flank can sweep the line through enemies. Where everyone stands matters, and you can help clear the wave just by spotting where the group needs you."],
+      ["Keeping the rally alive", "Each clean return in Juggle Ball makes the ball travel 20% faster and adds 50 damage to its eventual burst. The longer the group keeps it going, the trickier the next return gets. I’d like to build classes around that same idea, with abilities that set up plays for teammates."],
+      ["Testing on school Wi-Fi", "I wanted combat to stay responsive even on a poor connection. The server resolves hits and tracks the juggle, while each player controls their own camera. I ran a live multiplayer test at school on our notoriously unreliable Wi-Fi, and the session played smoothly throughout."]
     ]
   },
   {

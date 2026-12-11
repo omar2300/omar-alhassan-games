@@ -4,7 +4,7 @@ import {renderDialog} from './render-study.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
-    title: ['Movement', 'Shooter'], kind: 'velocity', note: "I wanted the way you enter a fight to be part of the fight. I built two independent grapples so you can pull against a pair of anchors, launch above an enemy and fire before you land.",
+    title: ['Movement', 'Shooter'], kind: 'velocity', note: "Grind a rail, grapple an enemy and switch weapons in midair. I made a first-person shooter where you can combo movement and gunplay all the way through a fight.",
     link: 'Inside the FPS'
   },
   scarab: {
@@ -16,15 +16,15 @@ const chapters = {
     link: 'How the matches work'
   },
   feellab: {
-    title: ['FeelLab'], kind: 'drift', note: "FeelLab started with the car I wanted to drive in a Need for Speed–inspired police chase. I built a handling prototype to find out what it should take to start a slide, hold it and catch it again.",
-    link: 'How I tune the steering'
+    title: ['FeelLab'], kind: 'drift', note: "Cops vs Underground is my idea for an open-world street racer. Your crew picks a spot to race after dark. When the police are already waiting at the start line, who told them where to find you?",
+    link: "Inside Cops vs Underground"
   },
   'vampire-survive-together': {
-    title: ['Vampire', 'Survive Together'], kind: 'twins', note: "If I’m making an online game, I want a reason for the second player to be there. Here your partner can move the other end of your grapple or return the ball to build up a stronger burst.",
+    title: ['Vampire', 'Survive Together'], kind: 'twins', note: "I want a lobby full of strangers to start playing like a team. Catch a wave in a grapple line or keep Juggle Ball in the air, and you’ve already given each other a reason to run another round.",
     link: 'Inside the co-op prototype'
   },
   'sonic-lost-runners': {
-    title: ['Sonic', 'Lost Runners'], kind: 'runner', note: "I missed the feeling of chaining moves at speed in the Sonic games I played on mobile. I built an endless runner around parkour, wall-running and homing attacks.",
+    title: ['Sonic', 'Lost Runners'], kind: 'runner', note: "What if a wall in an endless runner was the fastest way forward? In Sonic Lost Runners you can run along it, launch into a homing attack and keep your speed when you hit the track again.",
     link: 'About the runner'
   },
   proxileague: {
