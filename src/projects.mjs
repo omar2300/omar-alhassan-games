@@ -6,13 +6,13 @@ export const projects = [
   {
     slug: 'scarab', title: 'Scarab', category: 'Games', format: 'Puzzle · Windows',
     color: '#ffc16e', cover: 'scarab-day.webp', alt: 'The warm paper from the light side of the Scarab puzzle board.', art: 'scarab',
-    summary: 'Turn one board between light and dark. Move the beetles on the dark side to match their flowers on the light side.',
-    role: 'Game design, music, sound effects, and level design', tools: 'Unity', context: 'DM i spiludvikling · 2019',
+    summary: "A puzzle about beetles and flowers that my team made for the 2019 Danish Game Development Championship.",
+    role: 'Game design, music, sound effects, and level design', tools: 'Unity', context: "2019 Danish Game Development Championship",
     action: ['Download on itch.io','https://venelyx.itch.io/scarab'],
-    intro: 'Scarab is the game my friends and I made for DM i spiludvikling in 2019. I worked on the game design, composed the music, made the sound effects, and designed some of the levels.',
+    intro: "We wanted one small board to hold a whole puzzle. Our rule was that you could see the flowers you needed to match in daylight, but you could only move them after dark. I helped design the game and some of its levels, composed the music and made the sound effects.",
     sections: [
-      ['One board, two worlds', 'In the light, you can see which flowers need to meet. Flip to the dark side and each flower becomes a beetle you can move. Its flower follows that move when you flip back. Soft white dust drifts across the dark side and fades into the paper.'],
-      ['A weekend with the team', 'Scarab placed first in Judge’s Choice. The judges also ranked it first for Fun, Feel, and Use of Theme. The Windows build is still available on our team’s itch.io page.']
+      ["Flowers by day, beetles by night", "Flip the board and each flower becomes a beetle. Moving a beetle changes where its flower will be when daylight returns. That gave us a way to make new levels by changing the starting positions while keeping the same rule."],
+      ["Winning the national jam", "We won the 2019 Danish Game Development Championship game jam, taking first place in Judge’s Choice. The judges also ranked Scarab first for Fun, Feel and Use of Theme."]
     ],
     module: 'realms', extra: ['Official jam results','https://itch.io/jam/dm-i-spiludvikling-2019/results']
   },
@@ -22,10 +22,10 @@ export const projects = [
     summary: 'Claim the grid with your League of Legends champion knowledge.',
     role: 'Game development', tools: 'JavaScript', context: 'Browser game',
     action: ['Play TikiTakaLoL',gameURL],
-    intro: 'Pick a square. Read its region and lane. Name a champion who fits both to claim it. Three in a row wins.',
+    intro: "I wanted a short game I could send to another League player. Tic-tac-toe gave us a board we both understood. Making every square a question about a champion gave us something new to compete over.",
     sections: [
-      ['A board built from champion data', 'Rows are lanes and columns are regions. The game reads a champion dataset and checks the intersection for the square you choose. A missed answer passes the turn.'],
-      ['A game to send to a friend', 'You can share the game’s own address, enter a private match code, or find a random opponent. The shared board and the rematch vote belong to the match server.']
+      ["Knowing the answer changes the move", "Each row is a lane and each column a region. To claim Ionia and Support, for example, you can name Karma. A wrong answer passes the turn, so choosing a square means weighing the move you want against the champions you can remember."],
+      ["From a board to a match", "I built a browser game with private match codes, random opponents and a rematch vote. The server keeps both players on the same board. That makes a rematch quick when somebody thinks of the champion they needed one turn too late."]
     ],
     module: 'tiki', extra: ['Original project on GitHub',github+'/tikitakalol']
   },
@@ -34,35 +34,35 @@ export const projects = [
     color: '#ffaa55', cover: 'movement-boss.webp', alt: 'The giant robot from the FPS boss scene, with dark armor, a cyan visor and red weak points.', art: 'movement',
     summary: 'A first-person playground for grinding, grappling, and keeping momentum.',
     role: 'Gameplay programming', tools: 'Unity / C#', context: 'Movement prototype',
-    intro: 'This prototype started with a question about movement. How much can you do between leaving the ground and touching it again?',
+    intro: "I built this Unity FPS to see how long I could keep a player making decisions in the air. A grapple could get you off the ground. Giving you a second one meant you could change the launch itself.",
     sections: [
-      ['Two hooks, one launch', 'Each grapple has its own slot. Attaching both lines to static anchors lets the player build tension and slingshot out. Hooking an enemy creates a different opportunity for an aerial engagement.'],
-      ['Building a course for the controller', 'The obstacle course gives jumping, wall-running, grinding and grappling their own geometry. Rotate the actual course layout to see how the anchors sit above the platforms. The project also has tutorial and boss scenes.']
+      ["Two hooks, one launch", "Each grapple has its own slot. Attaching both lines to static anchors lets the player build tension and slingshot out. An enemy can also be an anchor, which turns a target below you into a way back into the fight."],
+      ["A course for testing momentum", "I built an obstacle course with high anchors, rails and walls so I could test the transitions between a swing, a grind and a wall-run. The prototype also has tutorial and boss scenes. In the combat build I can grapple between towers, shoot a target below me and switch weapons before landing."]
     ],
     module: 'course'
   },
   {
-    slug: 'feellab', title: 'FeelLab', category: 'Experiments', format: 'Steering prototype · Unity',
+    slug: 'feellab', title: 'FeelLab', category: 'Experiments', format: "Vehicle handling · Unity",
     color: '#d3a7ff', cover: 'feellab-car.webp', alt: 'The red test vehicle built in the original FeelLab Unity scene.', art: 'feel',
-    summary: 'My Unity prototype for getting the steering right in a larger street-racing game.',
-    role: 'Vehicle programming', tools: 'Unity / C#', context: 'Steering prototype',
-    intro: 'Cops vs Underground is the working title for a game I’m designing where underground racers and police share a city. Whether you’re racing or giving chase, I want the first ten seconds behind the wheel to feel good. That work starts here, with one car and a bend I know well.',
+    summary: "A driving prototype for Cops vs Underground, my idea for an open-world game about underground racers and the police chasing them.",
+    role: 'Vehicle programming', tools: 'Unity / C#', context: "Handling prototype for a street-racing vertical slice",
+    intro: "Need for Speed got me interested in street racing. I wanted to make a vertical slice of my own open-world cops-and-racers concept, with a car that felt believable on either side of a chase. Before building a whole city, I wanted to know whether taking the same corner twice could feel different just because I used the throttle differently.",
     sections: [
-      ['One bend, two intentions', 'I take the same bend at about 80 km/h. On one pass I ease onto the gas and expect the car to hold its line. On the next I lift and get back on the throttle to bring the rear around. Then I steer against the slide and feel for the moment the tires catch.'],
-      ['Catching the slide', 'I can switch handling setups mid-corner and keep the car’s speed, gear and steering angle. If the nose hesitates when I steer the other way, I replay the same inputs and look at when the car actually starts to turn. Then I take the corner again.']
+      ["The same bend at 80 km/h", "I drive the same corner twice. On the first pass I ease onto the gas and try to hold my line. On the second I lift, get back on the throttle and try to bring the rear around. I want to be able to tell from the car’s response when to countersteer and when the tires have caught."],
+      ["A handling model I can test", "I built a way to switch setups mid-corner while keeping the speed, gear and steering angle. I can replay the same inputs and compare how long the nose takes to turn after I countersteer. That gives me a handling framework to build the open-world pursuit game on. The city and its cops-and-racers systems are the longer-term design."]
     ],
     module: 'car'
   },
   {
     slug: 'sonic-lost-runners', title: 'Sonic Lost Runners', category: 'Games', format: 'Endless runner · Browser',
     color: '#7fa9ff', cover: 'https://img.itch.zone/aW1nLzE3MDM0Nzg1LnBuZw==/315x250%23c/vlta%2Ff.png', alt: 'The official itch.io cover of Sonic Lost Runners, with Sonic running along a white track.', art: 'sonic',
-    summary: 'A browser-playable fan prototype about speed and movement timing.',
+    summary: "A Sonic fan game about keeping a combo going at speed on an endless course.",
     role: 'Game code', tools: 'Godot', context: 'Fan prototype',
     action: ['Play on itch.io','https://omar23000.itch.io/sonic-lost-runners'],
-    intro: 'I built this infinite runner in Godot to explore the mechanics of Sonic Runners. The prototype runs directly in a browser.',
+    intro: "The mobile Sonic games I played left out some of what I loved most about moving as Sonic. I wanted an endless runner where seeing a wall or an enemy ahead would make me think about the move I could chain into next.",
     sections: [
-      ['A playable movement test', 'The itch.io build uses the arrow keys, Space and E. Open the game on a keyboard to try the timing for yourself.'],
-      ['Credits', 'The programming is mine. The Sonic characters, models and assets used in this fan prototype are Sega’s.']
+      ["Building a route out of moves", "I designed the runner around parkour, wall-running and homing attacks. A wall gives Sonic another surface to run along. An enemy gives him a target to launch toward. The point of a combo is to carry that speed into the next part of the course."],
+      ["The playable prototype", "I programmed the fan game in Godot and released a browser build on itch.io. It uses the arrow keys, Space and E. The Sonic characters, models and assets belong to Sega."]
     ]
   },
   {
@@ -72,7 +72,7 @@ export const projects = [
     role: 'Native renderer, frame timing and PC controls', tools: 'C++ / ReXGlue / DirectX 12 / Vulkan', context: 'Independent fan port',
     action: ['Windows release', 'https://github.com/omar2300/asuras-wrath-pc/releases/latest'],
     extra: ['Linux test build ↗', 'https://github.com/omar2300/asuras-wrath-pc/releases/tag/linux-test-2026.11.08.2131'],
-    intro: 'I started with Paulo Ubirajara’s Asura’s Wrath recompilation and ReXGlue. At build time, the recompiler translates the original Xbox 360 PowerPC executable into C++. The compiled game logic runs natively on PC. My work started with what happens next, when that code asks the GPU to draw a frame.',
+    intro: "I wanted Asura’s Wrath to feel at home on PC while keeping the timing of the Xbox 360 fights. I built on Paulo Ubirajara’s recompilation and ReXGlue, which translate the original PowerPC executable into C++. My part was getting that game logic to draw through a native PC renderer, respond to PC controls and keep its rhythm above 30 FPS.",
     sections: [
       ['Drawing the frame', 'I intercept the game’s Xbox Direct3D calls, translate its shaders and draw the scene through DirectX 12 or Vulkan. That gives the port control over rendering resolution, supersampling and shadow detail. I used captures from the game to check that changes to the renderer still respected the lighting and focus of each shot.'],
       ['Playing above 30 FPS', 'An uncapped frame rate also changes how often the game checks its inputs. One button-mashing sequence drained progress faster at 60 FPS. Fixing its timing lets the fight keep its original rhythm as the renderer draws more frames.'],
@@ -83,7 +83,7 @@ export const projects = [
   {
     slug: 'proxileague', title: 'ProxiLeague', category: 'Experiments', format: 'Spatial voice · Computer vision',
     color: '#73e6b2', cover: 'proxileague-detections.webp', alt: 'Four real validation frames with champion detections from the ProxiLeague minimap model.', art: 'proxi',
-    summary: 'Proximity chat for League of Legends, built around the minimap each player can already see.',
+    summary: "A League of Legends voice-chat prototype that uses champion positions on the minimap to decide where each voice comes from.",
     role: 'Vision, networking and spatial audio', tools: 'Python / YOLO / WebRTC / Web Audio', context: 'Multiplayer voice prototype',
     intro: 'I wanted a conversation in lane to fade as someone walked toward the river. Each player runs a Python client. It reads the game resolution and minimap scale, crops that corner of the screen and asks League’s local Live Client Data API which champion and form to look for.',
     sections: [
@@ -97,18 +97,19 @@ export const projects = [
   {
     slug: 'vampire-survive-together', title: 'Vampire Survive Together', category: 'Games', format: 'Co-op survival · Unity',
     color: '#f5a1aa', cover: 'coop.webp', alt: 'The Unity player prefab, with a white capsule, translucent cyan sword and reactive aim ring.', art: 'coop',
-    summary: 'A co-op survival prototype with Steam lobbies and networked combat.',
+    summary: "An online survival prototype built around attacks that take two players to pull off.",
     role: 'Gameplay and networking', tools: 'Unity / Netcode', context: 'Co-op prototype',
-    intro: 'Bringing a second player into a survival game changes ordinary details, from who controls the camera to when a hit becomes visible.',
+    intro: "I wanted surviving a wave to depend on what my teammate and I did together. Giving us each a weapon and a pile of enemies wouldn’t get me there. So I started with two questions. Where does my partner need me to stand? What can they do with the attack I just sent their way?",
     sections: [
-      ['Getting into the same session', 'The lobby manager handles Steam lobby creation, invites and joining. The player camera follows its owner while combat is resolved on the server.'],
-      ['Making damage readable', 'Ten tether hits land every second. Individual hits appear in red. A larger white number adds the damage together so you can read it while moving. I built that tally in world space with UI Toolkit. When the hits stop, it hangs for a beat, counts back down and drops out of view.']
+      ["A grapple takes two positions", "The grapple stretches a damaging tether between us. If I move around one side of a wave and my partner takes the other, we can catch enemies along the line. Either of us can aim it by moving, so we both have a reason to watch where the other is going."],
+      ["A rally worth keeping alive", "With Juggle Ball, a clean return sends the ball to the other player 20% faster and adds 50 damage to the eventual burst. I can set up a stronger attack, but now my teammate has a harder return. I want to extend that idea into a class system where one player’s abilities create openings for another."],
+      ["Testing on school Wi-Fi", "I put a lot of work into keeping combat smooth on a poor connection. The server resolves hits and tracks the juggle, while each player controls their own camera. I took the build to school for a live multiplayer test on our notoriously unreliable Wi-Fi. The session played smoothly throughout."]
     ]
   },
   {
     slug: 'movement-simulation', title: 'Movement Simulation', category: 'Experiments', format: 'Unity AI · Game design experiment',
     color: '#85c5ff', cover: 'simulation.webp', alt: 'An overhead view of the test corridor and obstacles from the Unity simulation scene.', art: 'sim',
-    summary: 'You play a training bot that has to learn a level before it can see it.',
+    summary: "A playable Unity experiment where each failed run gives you another clue to the shape of an unseen level.",
     role: 'Game design and prototyping with Unity’s AI assistant', tools: 'Unity / C# / shaders', context: 'AI-assisted development experiment',
     intro: 'I wanted to find out what Unity’s AI assistant could handle, so I gave it a game I thought would be hard to build. You control the bot yourself. The opening view is white. A collision is your first clue that there’s a wall in front of you.',
     sections: [

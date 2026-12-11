@@ -4,40 +4,40 @@ import {renderDialog} from './render-study.mjs';
 // Each chapter stages media from its own game. Titles can break without splitting names in the index.
 const chapters = {
   'movement-shooter': {
-    title: ['Movement', 'Shooter'], kind: 'velocity', note: 'Two grapples, one launch. Catch a rail, swing wide and carry the speed into the next fight.',
+    title: ['Movement', 'Shooter'], kind: 'velocity', note: "I wanted the way you enter a fight to be part of the fight. I built two independent grapples so you can pull against a pair of anchors, launch above an enemy and fire before you land.",
     link: 'Inside the FPS'
   },
   scarab: {
-    title: ['Scarab'], kind: 'paper', note: 'Turn the board. Move the beetles in the dark to match their flowers in the light. Our game won Judge’s Choice at DM i spiludvikling in 2019.',
+    title: ['Scarab'], kind: 'paper', note: "My friends and I won the 2019 Danish Game Development Championship with a puzzle about beetles and flowers. You can see the flowers you need to match by day, but you can only move them at night.",
     link: 'Meet the jam team’s game'
   },
   tikitakalol: {
-    title: ['TikiTakaLoL'], kind: 'gridplay', note: 'A lane, a region, one champion who fits both. Challenge a friend and claim three squares in a row.',
+    title: ['TikiTakaLoL'], kind: 'gridplay', note: "I turned the champion knowledge my friends and I use in League into a game of three in a row. Sometimes the square you need to block is the one you can’t think of a champion for.",
     link: 'How the matches work'
   },
   feellab: {
-    title: ['FeelLab'], kind: 'drift', note: 'I want a car that holds its line when I turn in and slides when I ask it to. FeelLab is where I’m building that steering for a larger street-racing game.',
+    title: ['FeelLab'], kind: 'drift', note: "FeelLab started with the car I wanted to drive in a Need for Speed–inspired police chase. I built a handling prototype to find out what it should take to start a slide, hold it and catch it again.",
     link: 'How I tune the steering'
   },
   'vampire-survive-together': {
-    title: ['Vampire', 'Survive Together'], kind: 'twins', note: 'Catch an enemy between two players and the tether deals ten hits a second. I made those hits add up in one floating number.',
+    title: ['Vampire', 'Survive Together'], kind: 'twins', note: "If I’m making an online game, I want a reason for the second player to be there. Here your partner can move the other end of your grapple or return the ball to build up a stronger burst.",
     link: 'Inside the co-op prototype'
   },
   'sonic-lost-runners': {
-    title: ['Sonic', 'Lost Runners'], kind: 'runner', note: 'Wall-jump above the islands and find the next stretch of track. I built this browser fan game in Godot.',
+    title: ['Sonic', 'Lost Runners'], kind: 'runner', note: "I missed the feeling of chaining moves at speed in the Sonic games I played on mobile. I built an endless runner around parkour, wall-running and homing attacks.",
     link: 'About the runner'
   },
   proxileague: {
-    title: ['ProxiLeague'], kind: 'tracking', note: 'I built proximity chat for League of Legends. You listen from Anivia. Drag Samira around the map and hear her voice move with her.',
+    title: ['ProxiLeague'], kind: 'tracking', note: "I wanted to be able to talk to someone in lane and hear their voice fade as they walked into the river. I built a minimap detector and used the positions it found to place each player’s voice.",
     link: 'Inside the voice system'
   },
   'asuras-wrath': {
     title: ['Asura’s', 'Wrath'], kind: 'recomp',
-    note: 'I built a native PC renderer for the Xbox 360 recompilation. Drag across the moving footage to see what the original console and my PC render in the same moment.',
+    note: "I brought Asura’s Wrath to PC with a native renderer. Getting it to run faster was only half the job. A fight still had to feel right when a player doubled the frame rate or swapped a controller for a keyboard.",
     link: 'Inside the recomp'
   },
   'movement-simulation': {
-    title: ['Movement', 'Simulation'], kind: 'ghost', note: 'I gave Unity’s AI assistant a game to build. You wake up in white space. With each iteration, another ghost helps you find the walls. Reach the goal and the whole course comes into view.',
+    title: ['Movement', 'Simulation'], kind: 'ghost', note: "I tested Unity’s AI assistant with a game about learning a room you can’t see. You control the bot. Your first collision finds a wall, and the ghost of that run gives you a landmark on the next attempt.",
     link: 'Inside the experiment'
   }
 };
@@ -127,7 +127,7 @@ export function gallery(projects, escape, getPoster, filmProjects, reelLink) {
       ${logoMark('',true)}</div>
       <div class="prologue-copy"><p class="byline">Game developer <span></span> Copenhagen</p>
       <h1 id="name"><span>Omar</span> <span>Alhassan</span></h1>
-      <p class="prologue-intro">I make games about momentum, competition<br class="wide-break"> and playing together.</p>
+      <p class="prologue-intro">I make games.</p>
       <div class="opening-actions"><a class="show-link" href="#projects">Explore my projects <i aria-hidden="true">↓</i></a>${reelLink}</div></div>
       <div class="hero-baseline"><button type="button" class="motion-control" data-motion aria-pressed="false" hidden>Pause motion</button><a href="#projects">Scroll to explore <b aria-hidden="true">↓</b></a></div>
     </div></section>
